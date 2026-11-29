@@ -12,20 +12,20 @@
         <div class="flex flex-col items-start gap-3">
             <p class="text-2xl font-bold">Navigasi</p>
             <div class="flex flex-col text-base">
-                <a href="{{ route('home') }}" class="navbar_textIn navbar_textIn_white w-fit">Beranda</a>
-                <a href="{{ route('events.index') }}" class="navbar_textIn navbar_textIn_white w-fit">Event</a>
-                <a href="{{ route('registrations.index') }}" class="navbar_textIn navbar_textIn_white w-fit">Event Diikuti</a>
-                <a href="{{ route('faq') }}" class="navbar_textIn navbar_textIn_white w-fit">FAQ</a>
+                <a href="{{ route('home') }}" class="w-fit transition hover:opacity-75">Beranda</a>
+                <a href="{{ route('events.index') }}" class="w-fit transition hover:opacity-75">Event</a>
+                <a href="{{ route('registrations.index') }}" class="w-fit transition hover:opacity-75">Event Diikuti</a>
+                <a href="{{ route('faq') }}" class="w-fit transition hover:opacity-75">FAQ</a>
             </div>
         </div>
 
         <div class="flex flex-col items-start gap-3">
             <p class="text-2xl font-bold">Bantuan</p>
             <div class="flex flex-col text-base">
-                <a href="{{ route('faq') }}" class="navbar_textIn navbar_textIn_white w-fit">Tentang Kami</a>
-                <a href="{{ route('faq') }}" class="navbar_textIn navbar_textIn_white w-fit">Panduan Pengguna</a>
-                <a href="{{ route('faq') }}" class="navbar_textIn navbar_textIn_white w-fit">Kebijakan Privasi</a>
-                <a href="{{ route('faq') }}" class="navbar_textIn navbar_textIn_white w-fit">Syarat &amp; Ketentuan</a>
+                <a href="{{ route('faq') }}" class="w-fit transition hover:opacity-75">Tentang Kami</a>
+                <a href="{{ route('faq') }}" class="w-fit transition hover:opacity-75">Panduan Pengguna</a>
+                <a href="{{ route('faq') }}" class="w-fit transition hover:opacity-75">Kebijakan Privasi</a>
+                <a href="{{ route('faq') }}" class="w-fit transition hover:opacity-75">Syarat &amp; Ketentuan</a>
             </div>
         </div>
 
@@ -42,5 +42,5 @@
         </div>
     </div>
     <div class="absolute left-0 top-[190px] h-px w-full bg-white"></div>
-    <p class="absolute left-[60px] top-[202px] whitespace-nowrap text-base text-background">Copyright &copy; {{ date('Y') }} Mivent, Kelompok 1</p>
+    <p class="absolute left-[60px] top-[202px] whitespace-nowrap text-base text-background">&copy; 2026 Mivent. All Rights Reserved.</p>
 </footer>

@@ -42,11 +42,15 @@ class Registration extends Model
     }
 
     /** Sertifikat milik pendaftar ini: sertifikat khusus, atau sertifikat umum event. */
-    public function sertifikat(): ?Sertifikat
+    public function sertifikat(bool $hanyaTerkirim = false): ?Sertifikat
     {
-        return Sertifikat::where('event_id', $this->event_id)
-            ->where(fn ($q) => $q->where('registration_id', $this->id)->orWhereNull('registration_id'))
-            ->orderByDesc('registration_id')->latest()->first();
+        $q = Sertifikat::where('event_id', $this->event_id)
+            ->where(fn ($q) => $q->where('registration_id', $this->id)->orWhereNull('registration_id'));
+        if ($hanyaTerkirim) {
+            $q->whereNotNull('sent_at');
+        }
+
+        return $q->orderByDesc('registration_id')->latest()->first();
     }
 
     public function hasBerkasSalah(): bool

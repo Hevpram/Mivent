@@ -18,14 +18,14 @@
         <x-ormawa-sidebar />
     @endif
 
-    <div class="ml-[249px] flex min-h-screen flex-col">
+    <div class="ml-[249px] flex min-h-screen min-w-0 flex-col overflow-x-hidden">
         @if (auth()->user()->isFmipa())
             <x-fmipa-navbar />
         @else
             <x-ormawa-navbar />
         @endif
 
-        <main class="flex-1 px-[73px] pb-[60px] pt-[67px]">
+        <main class="min-w-0 flex-1 overflow-x-auto px-6 pb-[60px] pt-[67px] xl:px-[73px]">
             {{ $slot }}
         </main>
 
@@ -34,6 +34,8 @@
     </div>
 
     <x-toast />
+    <x-file-viewer />
+    <x-confirm-dialog />
     {{ $scripts ?? '' }}
 </body>
 </html>

@@ -450,7 +450,7 @@
                                 </div>
                             </div>
                             <label class="w-[90px] h-[30px] flex justify-center items-center border-2 border-primary-200 px-4 py-[6px] text-primary-200 font-semibold text-xs rounded-lg cursor-pointer hover:bg-primary-200 hover:text-white">Pilih File
-                                <input type="file" name="poster" accept=".jpg,.jpeg,.png" class="hidden" data-poster-input @if (! $editing) required @endif>
+                                <input type="file" name="poster" accept=".jpg,.jpeg,.png" class="hidden" data-poster-input data-label="Poster/pamflet event" @if (! $editing) required @endif>
                             </label>
                         </div>
                     </div>
@@ -616,15 +616,22 @@
                             <x-ui-icon name="image" class="h-10 w-10 text-gray-100" />
                             <span class="text-sm text-gray-100">Drag & Drop file anda disini<br>atau</span>
                             <span class="rounded-md border border-gray-100 bg-white px-5 py-1.5 text-sm font-semibold text-black shadow-[0_0_8px_rgba(64,103,159,0.25)] transition hover:bg-primary-200 hover:text-white">Browse File</span>
-                            <input type="file" name="sik" accept=".pdf,application/pdf" class="hidden" data-file-input @if (! $isFmipa && ! $editing) required @endif>
+                            <input type="file" name="sik" accept=".pdf,application/pdf" class="hidden" data-file-input data-label="Surat Izin Kegiatan (SIK)" @if (! $isFmipa && ! $editing) required @endif>
                         </label>
                         <div class="mt-2 flex justify-between text-xs">
                             <span class="text-gray-100">Support File: .pdf (maks. 5 MB)</span>
                             <span class="font-semibold text-black">Maksimal upload 1 file</span>
                         </div>
-                        <p data-file-name class="mt-2 hidden truncate rounded-md bg-blue-50 px-3 py-2 text-xs font-medium text-primary-200"></p>
+                        <div data-file-preview class="mt-3 hidden w-full items-center flex gap-3 rounded-[10px] border border-gray-100 bg-white p-3 shadow-[0_0_8px_rgba(64,103,159,0.25)]">
+                            <img src="{{ asset('mivent_assets/icons/pdf-file.svg') }}" alt="" class="h-16 w-[50px] shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <p data-file-name class="truncate text-sm font-medium text-black"></p>
+                                <p class="text-xs text-gray-100">PDF siap diunggah</p>
+                            </div>
+                            <a data-file-open href="#" target="_blank" rel="noopener" class="shrink-0 text-xs font-semibold text-primary-200 underline">Lihat</a>
+                        </div>
                         @if ($editing && $event->surat_izin_kegiatan)
-                            <a href="{{ \App\Support\Files::url($event->surat_izin_kegiatan) }}" target="_blank" class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary-200 underline transition hover:text-primary-150">
+                            <a href="{{ $event->sikUrl() }}" data-view-file data-view-name="Surat Izin Kegiatan" data-view-filename="{{ \App\Support\Files::displayName($event->surat_izin_kegiatan, 'Surat Izin Kegiatan') }}" class="mt-2 inline-flex w-full items-center gap-1 text-xs font-medium text-primary-200 underline transition hover:text-primary-150">
                                 <x-ui-icon name="eye" class="h-4 w-4" /> Lihat SIK saat ini (unggah baru untuk mengganti)
                             </a>
                         @endif

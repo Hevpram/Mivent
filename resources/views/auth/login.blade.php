@@ -13,7 +13,7 @@
                     <label for="identifier" class="text-base font-medium text-black">NIM / ID Ormawa <span class="text-red-100">*</span></label>
                     <div class="relative">
                         <img src="{{ asset('mivent_assets/icons/auth-id.svg') }}" alt="" class="pointer-events-none absolute left-5 top-1/2 z-10 size-[21px] -translate-y-1/2">
-                        <input id="identifier" name="identifier" value="{{ old('identifier') }}" required autofocus autocomplete="username" placeholder="Masukin NIM Mahasiswa atau ID Ormawa"
+                        <input id="identifier" name="identifier" value="{{ old('identifier', request()->cookie('last_login_id')) }}" required autofocus autocomplete="username" placeholder="Masukin NIM Mahasiswa atau ID Ormawa"
                             class="input-auth pl-[53px] @error('identifier') border-red-100 @enderror">
                     </div>
                     <x-field-error name="identifier" />
@@ -24,7 +24,11 @@
                         <x-password-input auth required autocomplete="current-password" />
                         <x-field-error name="password" />
                     </div>
-                    <div class="flex justify-end">
+                    <div class="flex items-center justify-between gap-3">
+                        <label class="flex cursor-pointer items-center gap-2 text-sm text-black">
+                            <x-checkbox name="remember" id="remember" value="1" :checked="old('remember', request()->cookie('last_login_id') !== null)" />
+                            <span>Ingat saya</span>
+                        </label>
                         <a href="{{ route('password.request') }}" class="text-sm font-semibold text-primary-200 transition-colors hover:text-primary-150">Lupa Kata Sandi?</a>
                     </div>
                 </div>

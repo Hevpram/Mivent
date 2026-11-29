@@ -28,8 +28,8 @@
                 <div data-domino @class(['flex items-start gap-3 rounded-xl border-l-4 bg-white p-4 shadow-[0_0_10px_rgba(64,103,159,0.3)] transition hover:-translate-y-0.5', 'border-primary-200' => ! $n->read_at, 'border-gray-50 opacity-80' => $n->read_at])>
                     <x-ui-icon :name="$ic" class="mt-0.5 h-5 w-5 shrink-0 {{ $icCls }}" />
                     <div class="min-w-0 flex-1">
-                        <span class="inline-block rounded border px-2 py-0.5 text-xs font-semibold {{ $badge }}">{{ $n->data['judul'] ?? 'Notifikasi' }}</span>
-                        <p class="mt-1 text-xs">{{ $n->data['pesan'] ?? '' }}</p>
+                        <span class="inline-flex h-6 items-center rounded border px-3 text-[13px] font-semibold leading-5 {{ $badge }}">{{ $n->data['judul'] ?? 'Notifikasi' }}</span>
+                        <p class="mt-1.5 text-[15px] leading-6 text-black">{{ $n->data['pesan'] ?? '' }}</p>
                         <p class="mt-1 text-xs text-gray-100">{{ $n->created_at->diffForHumans() }}</p>
                     </div>
                     <div class="flex shrink-0 items-center gap-2">
@@ -39,7 +39,7 @@
                         @unless ($n->read_at)
                             <form method="POST" action="{{ route('notifications.read', $n->id) }}">@csrf<button class="rounded p-1 text-gray-100 transition hover:bg-green-50 hover:text-green-150" aria-label="Tandai dibaca" title="Tandai dibaca"><x-ui-icon name="check" class="h-5 w-5" /></button></form>
                         @endunless
-                        <form method="POST" action="{{ route('notifications.destroy', $n->id) }}" data-confirm="Hapus notifikasi ini?">@csrf @method('DELETE')<button class="rounded p-1 text-gray-100 transition hover:bg-red-50 hover:text-red-100" aria-label="Hapus" title="Hapus"><x-ui-icon name="trash" class="h-5 w-5" /></button></form>
+                        <form method="POST" action="{{ route('notifications.destroy', $n->id) }}" data-confirm="Yakin ingin menghapus pesan ini?">@csrf @method('DELETE')<button class="rounded p-1 text-gray-100 transition hover:bg-red-50 hover:text-red-100" aria-label="Hapus" title="Hapus"><x-ui-icon name="trash" class="h-5 w-5" /></button></form>
                     </div>
                 </div>
             @empty

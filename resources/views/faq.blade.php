@@ -16,28 +16,28 @@
             <div class="h-[494px] bg-white"></div>
             <div class="h-[100px] bg-gradient-to-b from-white to-background"></div>
         </div>
-        <div class="flex w-[1120px] flex-col items-center gap-[60px]">
+        <div class="flex w-[1120px] flex-col items-center gap-8">
             <div class="flex flex-col items-center gap-2 text-center">
                 <h1 data-domino class="text-4xl font-bold text-black">Pertanyaan Umum <span class="text-gradient-mivent">Mivent</span></h1>
-                <p data-domino class="h-[60px] w-[868px] text-lg text-black">Temukan jawaban dari pertanyaan yang paling sering ditanyakan seputar layanan FMIPA Event.</p>
+                <p data-domino class="w-[868px] text-base text-black">Temukan jawaban dari pertanyaan yang paling sering ditanyakan seputar layanan FMIPA Event.</p>
             </div>
 
-            <div class="flex w-full flex-col items-start gap-[30px]">
+            <div class="flex w-full flex-col items-start gap-5">
                 @foreach ($faq as $i => [$tag, $tanya, $jawab])
                     @php($buka = $i === 0)
-                    <div data-domino data-accordion class="flex min-h-[146px] w-full flex-col items-start gap-4 rounded-[10px] border-l-8 border-primary-200 bg-primary-50 p-6 drop-shadow-[0_0_3.5px_rgba(64,103,159,0.5)] transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(64,103,159,0.6)]">
+                    <div data-domino data-accordion class="flex w-full flex-col items-start gap-3 rounded-[10px] border-l-8 border-primary-200 bg-primary-50 p-6 drop-shadow-[0_0_3.5px_rgba(64,103,159,0.5)] transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(64,103,159,0.6)]">
                         <button type="button" data-accordion-btn aria-expanded="{{ $buka ? 'true' : 'false' }}" class="group flex w-full items-center justify-between text-left">
-                            <span class="flex flex-col items-start gap-7">
+                            <span class="flex flex-col items-start gap-3">
                                 <span class="flex w-[139px] items-center justify-center rounded-[6px] px-2.5 text-lg font-medium leading-7 {{ $tag === 'Kendala' ? 'border border-red-100 bg-red-50 text-red-100' : 'bg-primary-100/50 text-primary-200' }}">{{ $tag }}</span>
-                                <span class="text-2xl font-semibold leading-8 text-black">{{ $tanya }}</span>
+                                <span class="text-lg font-semibold leading-7 text-black">{{ $tanya }}</span>
                             </span>
-                            <span class="flex size-[52px] shrink-0 items-center justify-center rounded-[6px] border border-primary-200 bg-primary-50 transition-all duration-300 group-hover:bg-primary-100">
+                            <span class="flex size-10 shrink-0 items-center justify-center rounded-[6px] border border-primary-200 bg-primary-50 transition-all duration-300 group-hover:bg-primary-100">
                                 <img src="{{ asset('mivent_assets/icons/faq-chevron.svg') }}" alt="" data-accordion-arrow class="h-[10px] w-5 transition-transform duration-300 {{ $buka ? 'rotate-180' : '' }}">
                             </span>
                         </button>
                         <div data-accordion-body class="{{ $buka ? '' : 'hidden' }} flex flex-col gap-4">
                             <img src="{{ asset('mivent_assets/icons/faq-line.svg') }}" alt="" class="h-px w-[139px]">
-                            <p class="w-[1020px] text-lg text-black">{{ $jawab }}</p>
+                            <p class="w-full text-sm leading-6 text-black">{{ $jawab }}</p>
                         </div>
                     </div>
                 @endforeach

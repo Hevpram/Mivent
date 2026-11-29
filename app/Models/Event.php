@@ -40,7 +40,7 @@ class Event extends Model
         'kategori_pendaftar', 'poster', 'narahubung_nama', 'narahubung_telp', 'narahubung2_nama',
         'narahubung2_telp', 'tanggal_mulai', 'tanggal_selesai', 'lokasi', 'deskripsi_singkat',
         'deskripsi', 'surat_izin_kegiatan', 'req_lkmm', 'req_pkkmb_fakultas', 'req_pkkmb_jurusan',
-        'req_pengalaman', 'req_instagram', 'status', 'catatan_revisi', 'verified_by', 'verified_at', 'tahap',
+        'req_pengalaman', 'req_instagram', 'status', 'catatan_revisi', 'verified_by', 'verified_at', 'tahap', 'sertifikat_template', 'sertifikat_name_x', 'sertifikat_name_y',
     ];
 
     protected $casts = [
@@ -96,7 +96,13 @@ class Event extends Model
 
     public function posterUrl(): string
     {
-        return $this->poster ? Files::url($this->poster) : asset('mivent_assets/poster-default.jpg');
+        if ($this->poster && str_starts_with($this->poster, 'mivent_assets/')) {
+            return asset($this->poster);
+        }
+
+        return $this->poster && Files::exists($this->poster)
+            ? route('files.poster', $this) . '?v=' . substr(md5($this->poster), 0, 8)
+            : asset('mivent_assets/poster-default.jpg');
     }
 
     /** Pendaftaran dibuka bila tayang dan masih di tahap pendaftaran. */
@@ -126,11 +132,33 @@ class Event extends Model
         return $a->translatedFormat('j M Y') . ' - ' . $b->translatedFormat('j M Y');
     }
 
+    /** Format pendek agar muat di tabel: "1/10/2026 - 10/10/2026" */
+    public function rentangTanggalPendek(): string
+    {
+        $a = $this->tanggal_mulai;
+        $b = $this->tanggal_selesai;
+        if (! $a) {
+            return '-';
+        }
+        $awal = $a->format('j/n/Y');
+        if (! $b || $a->isSameDay($b)) {
+            return $awal;
+        }
+
+        return $awal . ' - ' . $b->format('j/n/Y');
+    }
+
+    public function sikUrl(): ?string
+    {
+        return $this->surat_izin_kegiatan ? route('files.sik', $this) : null;
+    }
+
     public function statusLabel(): string
     {
         return match ($this->status) {
             'menunggu' => 'Belum Verifikasi',
             'revisi' => 'Dalam Perbaikan',
+            'dibatalkan' => 'Pengajuan Dibatalkan',
             default => 'Sudah Verifikasi',
         };
     }
@@ -140,6 +168,7 @@ class Event extends Model
         return match ($this->status) {
             'menunggu' => 'bg-blue-50 text-primary-200 border-primary-200',
             'revisi' => 'bg-yellow-50 text-yellow-100 border-yellow-100',
+            'dibatalkan' => 'bg-red-50 text-red-100 border-red-100',
             default => 'bg-green-50 text-green-150 border-green-150',
         };
     }
@@ -149,6 +178,7 @@ class Event extends Model
     {
         if ($this->status === 'menunggu') return 'Menunggu Verifikasi';
         if ($this->status === 'revisi') return 'Verifikasi ditolak';
+        if ($this->status === 'dibatalkan') return 'Pengajuan Dibatalkan';
 
         return self::TAHAP[$this->tahap];
     }
@@ -156,6 +186,7 @@ class Event extends Model
     public function kelolaBadge(): string
     {
         if ($this->status === 'revisi') return 'bg-red-50 text-red-100 border-red-100';
+        if ($this->status === 'dibatalkan') return 'bg-red-50 text-red-100 border-red-100';
         if ($this->status === 'menunggu') return 'bg-gray-50 text-gray-100 border-gray-100';
 
         return match ($this->tahap) {

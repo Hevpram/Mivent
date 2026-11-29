@@ -15,8 +15,9 @@
     // Date -> 'YYYY-MM-DD' (zona waktu lokal, tanpa toISOString)
     const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
-    const formatIndo = (s) => {
+    const formatIndo = (s, short) => {
         const [y, m, d] = s.split('-').map(Number);
+        if (short) return d + '/' + m + '/' + y;
         return d + ' ' + BULAN[m - 1] + ' ' + y;
     };
 
@@ -36,6 +37,14 @@
         const grid = q('.drc-grid');
         const inputMulai = q('.drc-start');
         const inputSelesai = q('.drc-end');
+        const judul = q('.drc-title');
+        const judulTeks = q('.drc-title-text');
+        const picker = q('.drc-picker');
+        const pickerTahun = q('.drc-picker-year');
+        const daftarBulan = q('.drc-months');
+        const hariHeader = q('.drc-days');
+        let tahunPicker = null;
+        const pendek = root.dataset.format === 'short';
 
         let mulai = validTanggal(root.dataset.start) ? root.dataset.start : null;
         let selesai = validTanggal(root.dataset.end) ? root.dataset.end : null;
@@ -64,8 +73,63 @@
             return t === mulai;
         }
 
+        function isiPicker() {
+            if (judulTeks) judulTeks.textContent = BULAN[bulan] + ' ' + tahun;
+            if (!picker || picker.classList.contains('hidden')) return;
+            pickerTahun.textContent = tahunPicker;
+            daftarBulan.innerHTML = '';
+            BULAN.forEach((nama, i) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.bulan = i;
+                b.textContent = nama.slice(0, 3);
+                b.title = nama + ' ' + tahunPicker;
+                const aktif = i === bulan && tahunPicker === tahun;
+                b.className = 'h-10 rounded-md text-sm font-medium transition ' + (aktif ? 'bg-primary-200 text-white' : 'bg-blue-50 text-black hover:bg-primary-100 hover:text-white');
+                daftarBulan.appendChild(b);
+            });
+        }
+
+        function tampilPicker(buka) {
+            if (!picker) return;
+            tahunPicker = tahun;
+            picker.classList.toggle('hidden', !buka);
+            grid.classList.toggle('hidden', buka);
+            hariHeader?.classList.toggle('hidden', buka);
+            judul?.setAttribute('aria-expanded', String(buka));
+            q('.drc-title-arrow')?.classList.toggle('rotate-180', buka);
+            isiPicker();
+        }
+
+        function letakkanPopover() {
+            if (!popover || popover.classList.contains('hidden')) return;
+            popover.style.position = '';
+            popover.style.left = '';
+            popover.style.top = '';
+            popover.style.bottom = '';
+            const r = popover.getBoundingClientRect();
+            const overflowBawah = r.bottom > window.innerHeight - 8;
+            const overflowAtas = r.top < 8;
+            if (overflowBawah || overflowAtas || r.right > window.innerWidth - 8) {
+                const box = root.getBoundingClientRect();
+                popover.style.position = 'fixed';
+                popover.style.zIndex = '80';
+                let top = box.bottom + 8;
+                if (top + popover.offsetHeight > window.innerHeight - 8) {
+                    top = Math.max(8, box.top - popover.offsetHeight - 8);
+                }
+                let left = box.left;
+                if (left + popover.offsetWidth > window.innerWidth - 8) {
+                    left = Math.max(8, window.innerWidth - popover.offsetWidth - 8);
+                }
+                popover.style.left = left + 'px';
+                popover.style.top = top + 'px';
+            }
+        }
+
         function renderGrid() {
             label.textContent = BULAN[bulan] + ' ' + tahun;
+            isiPicker();
             grid.innerHTML = '';
 
             const jumlahHari = new Date(tahun, bulan + 1, 0).getDate();
@@ -90,7 +154,7 @@
                 btn.className = KELAS.dasar + ' ' + kelas + (t === hariIni && !status ? ' ' + KELAS.hariIni : '');
                 btn.textContent = tgl.getDate();
                 btn.dataset.date = t;
-                btn.setAttribute('aria-label', formatIndo(t));
+                btn.setAttribute('aria-label', formatIndo(t, pendek));
                 btn.setAttribute('aria-pressed', status === true ? 'true' : 'false');
                 grid.appendChild(btn);
             }
@@ -98,7 +162,7 @@
 
         function renderField() {
             [[teksMulai, mulai], [teksSelesai, selesai]].forEach(([el, nilai]) => {
-                el.textContent = nilai ? formatIndo(nilai) : el.dataset.placeholder;
+                el.textContent = nilai ? formatIndo(nilai, pendek) : el.dataset.placeholder;
                 el.dataset.empty = nilai ? 'false' : 'true';
             });
             fieldMulai.dataset.active = String(mode === 'start');
@@ -126,6 +190,8 @@
             if (acuan) keBulan(acuan);
             popover.classList.remove('hidden');
             render();
+            letakkanPopover();
+            if (popover.style.position !== 'fixed') popover.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
 
         function tutup() {
@@ -133,11 +199,19 @@
             mode = null;
             hover = null;
             popover.classList.add('hidden');
+            tampilPicker(false);
             render();
         }
 
         fieldMulai.addEventListener('click', () => {
             mode === 'start' ? tutup() : buka('start');
+        });
+        root.querySelectorAll('.drc-open').forEach((el) => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                mode === 'start' ? tutup() : buka('start');
+            });
         });
 
         fieldSelesai.addEventListener('click', () => {
@@ -177,6 +251,21 @@
             renderGrid();
         });
 
+        judul?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            tampilPicker(picker.classList.contains('hidden'));
+        });
+        q('.drc-year-prev')?.addEventListener('click', () => { tahunPicker--; isiPicker(); });
+        q('.drc-year-next')?.addEventListener('click', () => { tahunPicker++; isiPicker(); });
+        daftarBulan?.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-bulan]');
+            if (!b) return;
+            bulan = parseInt(b.dataset.bulan, 10);
+            tahun = tahunPicker;
+            tampilPicker(false);
+            renderGrid();
+        });
+
         q('.drc-prev').addEventListener('click', () => {
             bulan--; if (bulan < 0) { bulan = 11; tahun--; }
             renderGrid();
@@ -192,6 +281,7 @@
 
         root.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape' || mode === null) return;
+            if (picker && !picker.classList.contains('hidden')) { tampilPicker(false); return; }
             const field = mode === 'start' ? fieldMulai : fieldSelesai;
             tutup();
             field.focus();

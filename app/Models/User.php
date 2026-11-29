@@ -81,14 +81,26 @@ class User extends Authenticatable
         ];
     }
 
-    /** URL foto profil (mahasiswa) / logo organisasi (ormawa); default: inisial nama. */
+    /** URL foto profil (mahasiswa) / logo organisasi (ormawa) lewat route berkas; default: inisial nama. */
     public function avatarUrl(): string
     {
         $path = $this->isOrmawa() ? $this->organisasi?->logo : $this->avatar;
-        if ($path) {
-            return \App\Support\Files::url($path);
+        if ($path && \App\Support\Files::exists($path)) {
+            $versi = substr(md5($path), 0, 8);
+
+            return $this->isOrmawa()
+                ? route('files.logo', $this->organisasi) . '?v=' . $versi
+                : route('files.user', [$this, 'avatar']) . '?v=' . $versi;
         }
-        $inisial = e(mb_strtoupper(mb_substr($this->name ?? 'M', 0, 1)));
+
+        return $this->initialAvatarUrl();
+    }
+
+    /** Avatar inisial (SVG data URI) — juga dipakai sebagai cadangan bila gambar gagal dimuat. */
+    public function initialAvatarUrl(): string
+    {
+        $sumber = $this->isOrmawa() ? ($this->organisasi?->singkatan ?: $this->organisasi?->nama ?: $this->name) : $this->name;
+        $inisial = e(mb_strtoupper(mb_substr($sumber ?: 'M', 0, 1)));
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#ABC9E9"/>'
             . '<text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Poppins,sans-serif" font-size="28" font-weight="700" fill="#40679F">' . $inisial . '</text></svg>';
 

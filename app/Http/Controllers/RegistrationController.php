@@ -129,6 +129,10 @@ class RegistrationController extends Controller
     public function updateBerkas(Request $request, Registration $registration)
     {
         abort_unless($registration->user_id === $request->user()->id, 403);
+        $event = $registration->event;
+        if ($event->tahap !== 'seleksi_berkas' || $event->status !== 'disetujui') {
+            return back()->with('error', 'Form perbaikan telah ditutup.');
+        }
         $salah = $registration->files()->where('salah', true)->get();
         if ($salah->isEmpty()) {
             return back()->with('info', 'Tidak ada berkas yang perlu diperbaiki.');

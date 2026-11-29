@@ -195,7 +195,7 @@ class EventFlowTest extends TestCase
         $this->post(route('manage.sertifikat.store', $e), ['file' => UploadedFile::fake()->create('s.pdf', 10, 'application/pdf')])->assertStatus(422);
         $this->post(route('manage.tahap', $e))->assertSessionHas('success');
         $this->assertSame('selesai', $e->fresh()->tahap);
-        $this->get(route('manage.show', $e))->assertOk()->assertSee('Belum diunggah');
+        $this->get(route('manage.show', $e))->assertOk()->assertSee('Belum ada');
         $this->get(route('manage.template', $e))->assertOk();
         $this->post(route('manage.sertifikat.store', $e), ['registration_id' => $r2->id, 'file' => UploadedFile::fake()->create('s.pdf', 10, 'application/pdf')])->assertSessionHasErrors('registration_id');
         $this->post(route('manage.sertifikat.store', $e), ['file' => UploadedFile::fake()->create('s.pdf', 10, 'application/pdf')])->assertSessionHas('success');
@@ -203,12 +203,15 @@ class EventFlowTest extends TestCase
 
         $this->actingAs($this->mahasiswa())->get(route('registrations.show', $r1))->assertOk()->assertSee('Acara Selesai');
         $this->get(route('registrations.index'))->assertOk();
-        $this->get(route('notifications'))->assertOk()->assertSee('Sertifikat tersedia');
+        $this->get(route('notifications'))->assertOk()->assertDontSee('Sertifikat tersedia');
+
+        $this->actingAs($this->ormawa())->post(route('manage.sertifikat.kirim', $e))->assertSessionHas('sertifikat_terkirim');
+        $this->actingAs($this->mahasiswa())->get(route('notifications'))->assertOk()->assertSee('Sertifikat tersedia');
 
         $this->actingAs($this->ormawa());
         $sid = $e->sertifikat()->first()->id;
-        $this->delete(route('manage.sertifikat.destroy', [$e, $sid]))->assertSessionHas('success');
-        $this->assertSame(0, $e->sertifikat()->count());
+        $this->delete(route('manage.sertifikat.destroy', [$e, $sid]))->assertSessionHas('error');
+        $this->assertSame(1, $e->sertifikat()->count());
     }
 
     public function test_peserta_flow_requires_syarat_berkas_and_finishes_without_wawancara(): void

@@ -49,7 +49,7 @@ class VerificationController extends Controller
 
     public function approve(Request $request, Event $event)
     {
-        abort_if($event->status === 'disetujui', 422, 'Event sudah disetujui.');
+        abort_if(in_array($event->status, ['disetujui', 'dibatalkan'], true), 422, 'Event sudah disetujui atau dibatalkan.');
         $request->validate(['skp_id' => 'required|exists:skp,id'], [], ['skp_id' => 'kategori SKP']);
 
         $event->update([
@@ -68,7 +68,7 @@ class VerificationController extends Controller
 
     public function revise(Request $request, Event $event)
     {
-        abort_if($event->status === 'disetujui', 422, 'Event sudah disetujui.');
+        abort_if(in_array($event->status, ['disetujui', 'dibatalkan'], true), 422, 'Event sudah disetujui atau dibatalkan.');
         $request->validate(['catatan_revisi' => 'required|string|max:2000'], [], ['catatan_revisi' => 'catatan revisi']);
 
         $event->update(['status' => 'revisi', 'catatan_revisi' => $request->catatan_revisi]);

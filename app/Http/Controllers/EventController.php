@@ -46,14 +46,15 @@ class EventController extends Controller
             $kata = '%' . $r->q . '%';
             $q->where(fn ($w) => $w->where('judul', 'like', $kata)->orWhere('nama_kegiatan', 'like', $kata));
         }
-        if ($r->filled('peran')) {
-            $q->whereIn('peran', (array) $r->peran);
+        $bersih = fn ($v) => array_values(array_filter((array) $v, fn ($i) => $i !== null && $i !== ''));
+        if ($peran = $bersih($r->input('peran'))) {
+            $q->whereIn('peran', $peran);
         }
-        if ($r->filled('organisasi')) {
-            $q->whereIn('organisasi_id', (array) $r->organisasi);
+        if ($organisasi = $bersih($r->input('organisasi'))) {
+            $q->whereIn('organisasi_id', $organisasi);
         }
-        if ($r->filled('kategori')) {
-            $q->whereIn('kategori_id', (array) $r->kategori);
+        if ($kategori = $bersih($r->input('kategori'))) {
+            $q->whereIn('kategori_id', $kategori);
         }
         // Rentang tanggal: event yang beririsan dengan rentang yang dipilih
         if ($r->filled('dari')) {

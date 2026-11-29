@@ -11,7 +11,7 @@
                     <h2 class="border-b border-gray-50 px-5 py-4 text-xl font-bold text-primary-200">Logo Organisasi</h2>
                     <div class="flex items-center gap-5 p-5">
                         <div class="relative">
-                            <img id="logo-preview" src="{{ $user->avatarUrl() }}" alt="Logo organisasi" class="h-24 w-24 rounded-xl border-2 border-primary-200 bg-white object-contain">
+                            <img id="logo-preview" src="{{ $user->avatarUrl() }}" data-fallback="{{ $user->initialAvatarUrl() }}" alt="Logo organisasi" class="h-24 w-24 rounded-xl border-2 border-primary-200 bg-white object-contain">
                             <span class="absolute -bottom-2 -right-2 rounded-md bg-primary-200 p-1 text-white"><x-ui-icon name="image" class="h-4 w-4" /></span>
                         </div>
                         <div>
@@ -30,7 +30,9 @@
                 </div>
             @endif
 
+            @unless ($user->isOrmawa())
             @include('partials.password-card')
+            @endunless
         </div>
         <div class="flex flex-col gap-5">
             {{-- Data pokok --}}

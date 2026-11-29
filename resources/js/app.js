@@ -8,11 +8,16 @@ import './toast';
 import './ui';
 import './event-form';
 import './password';
+import './file-viewer';
+import './validate';
+import './dropdown';
+import './crop';
+import './cert-editor';
 
 // ===== Navbar publik: berubah warna saat halaman di-scroll =====
 const navbar = document.getElementById('navbar');
 const nav_text = document.querySelector('.navbar_text');
-const nav_textIn = document.querySelectorAll('.navbar_textIn');
+const nav_textIn = document.querySelectorAll('#navbar .navbar_textIn');
 const nav_btn = document.querySelector('.navbar_button');
 const nav_user = document.querySelector('.navbar_user');
 const logo_text = document.querySelector('.logo_text');

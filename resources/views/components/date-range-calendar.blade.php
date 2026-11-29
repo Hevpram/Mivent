@@ -12,7 +12,7 @@
 @php($box = $variant === 'box')
 
 <div {{ $attributes->merge(['class' => 'date-range-calendar relative w-full font-poppins']) }}
-     data-start="{{ $start }}" data-end="{{ $end }}" data-month="{{ $month }}">
+     data-start="{{ $start }}" data-end="{{ $end }}" data-month="{{ $month }}" @if ($box) data-format="short" @endif>
     {{-- @if ($label)
         <span class="mb-2 block text-base font-medium text-black">
             {{ $label }}@if ($required) <span class="text-red-100">*</span>@endif
@@ -21,7 +21,7 @@
 
     {{-- Field tanggal (button) --}}
     <div class="{{ $box ? 'flex items-center gap-1 rounded-[6px] border border-gray-100 bg-white p-2 drop-shadow-[0_0_4px_rgba(64,103,159,0.25)] transition-all duration-300 hover:border-primary-200' : ($filter ? 'flex justify-between' : 'grid grid-cols-2 gap-6') }}">
-        @if ($box)<img src="{{ asset('mivent_assets/icons/k-cal.svg') }}" alt="" class="mr-1 h-[15px] w-[13.5px] shrink-0">@endif
+        @if ($box)<button type="button" class="drc-open mr-1 shrink-0" aria-label="Buka kalender"><img src="{{ asset('mivent_assets/icons/k-cal.svg') }}" alt="" class="h-[15px] w-[13.5px]"></button>@endif
         <button type="button" data-active="false" aria-haspopup="dialog" aria-expanded="false"
                 class="drc-field-start {{ $box ? 'min-w-0 text-left leading-4 focus:outline-none [&_span]:text-xs [&_span]:leading-4' : ($filter ? 'flex w-[154px] items-center justify-center rounded-[10px] bg-white px-3 py-2 drop-shadow-[0_0_5px_rgba(64,103,159,0.25)] transition hover:drop-shadow-[0_0_5px_rgba(64,103,159,0.6)] focus:outline-none data-[active=true]:drop-shadow-[0_0_5px_rgba(64,103,159,0.75)]' : 'flex h-12 w-full items-center gap-3 rounded-lg border border-gray-100 bg-white px-3 text-left shadow-[0_0_8px_rgba(64,103,159,0.25)] transition focus:border-primary-200 focus:shadow-[0_0_8px_rgba(64,103,159,0.5)] focus:outline-none data-[active=true]:border-primary-200 data-[active=true]:shadow-[0_0_8px_rgba(64,103,159,0.5)]') }}">
             @unless ($filter || $box)
@@ -41,14 +41,18 @@
                 @endunless
                 <span class="drc-text-end truncate text-sm {{ $filter ? 'font-light' : '' }} text-black data-[empty=true]:text-gray-100" data-empty="true" data-placeholder="{{ $box ? 'Selesai' : 'Tanggal selesai' }}">{{ $box ? 'Selesai' : 'Tanggal selesai' }}</span>
         </button>
-        @if ($box)<img src="{{ asset('mivent_assets/icons/k-chevron.svg') }}" alt="" class="ml-auto h-[6.5px] w-[13px] shrink-0">@endif
+        @if ($box)<button type="button" class="drc-open ml-auto shrink-0" aria-label="Buka kalender"><img src="{{ asset('mivent_assets/icons/k-chevron.svg') }}" alt="" class="h-[6.5px] w-[13px]"></button>@endif
     </div>
 
-    <div class="drc-popover absolute left-0 top-full z-30 mt-2 hidden w-[320px] select-none rounded-2xl border-b-4 border-primary-150 bg-white p-5 shadow-[0_0px_8px_rgba(64,103,159,0.35)]"
+    <div class="drc-popover absolute left-0 top-full z-50 mt-2 hidden w-[320px] select-none rounded-2xl border-b-4 border-primary-150 bg-white p-5 shadow-[0_0px_8px_rgba(64,103,159,0.35)]"
          role="dialog" aria-label="Pilih rentang tanggal">
         {{-- Header --}}
-        <div class="mb-4 flex items-center justify-between">
-            <p class="drc-label text-lg font-bold text-primary-200" aria-live="polite"></p>
+        <div class="mb-4 flex items-center justify-between gap-2">
+            <p class="drc-label sr-only" aria-live="polite"></p>
+            <button type="button" class="drc-title flex min-w-0 items-center gap-1 rounded-md px-2 py-1 text-sm font-bold text-primary-200 transition hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-100" aria-haspopup="true" aria-expanded="false" title="Pilih bulan dan tahun">
+                <span class="drc-title-text whitespace-nowrap"></span>
+                <svg class="drc-title-arrow h-4 w-4 shrink-0 transition-transform duration-200" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>
+            </button>
             <div class="flex items-center gap-2">
                 <button type="button" class="drc-prev flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 text-primary-200 transition hover:bg-gray-50" aria-label="Bulan sebelumnya">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
@@ -59,12 +63,26 @@
             </div>
         </div>
 
-        <div class="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-sm font-bold text-primary-200">
-            <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Se</span>
+        <div class="drc-days mb-1.5 grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-primary-200">
+            <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
         </div>
 
         {{-- Grid tanggal (diisi oleh JavaScript) --}}
         <div class="drc-grid grid grid-cols-7 gap-1.5" role="grid"></div>
+
+        {{-- Pemilih bulan & tahun (kustom, tanpa select bawaan) --}}
+        <div class="drc-picker hidden">
+            <div class="mb-3 flex items-center justify-between">
+                <button type="button" class="drc-year-prev flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 text-primary-200 transition hover:bg-gray-50" aria-label="Tahun sebelumnya">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                </button>
+                <span class="drc-picker-year text-base font-bold text-primary-200"></span>
+                <button type="button" class="drc-year-next flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 text-primary-200 transition hover:bg-gray-50" aria-label="Tahun berikutnya">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                </button>
+            </div>
+            <div class="drc-months grid grid-cols-3 gap-2"></div>
+        </div>
     </div>
 
     <input type="hidden" class="drc-start" name="{{ $nameStart }}" value="{{ $start }}">

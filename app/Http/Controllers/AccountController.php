@@ -99,6 +99,7 @@ class AccountController extends Controller
 
     public function password(Request $request)
     {
+        abort_if($request->user()->isOrmawa(), 403, 'Password akun ormawa hanya dapat diganti oleh Admin FMIPA.');
         $request->validateWithBag('password', [
             'current_password' => 'required|current_password',
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
@@ -107,5 +108,25 @@ class AccountController extends Controller
         $request->user()->update(['password' => $request->password]);
 
         return back()->with('success', 'Password berhasil diperbarui.');
+    }
+
+    public function checkPassword(Request $request)
+    {
+        abort_if($request->user()->isOrmawa(), 403);
+        $ok = \Illuminate\Support\Facades\Hash::check((string) $request->input('current_password'), $request->user()->password);
+
+        return response()->json(['ok' => $ok]);
+    }
+
+    public function destroyAvatar(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user->isMahasiswa(), 403);
+        if ($user->avatar) {
+            Files::delete($user->avatar);
+            $user->update(['avatar' => null]);
+        }
+
+        return back()->with('success', 'Foto profil dihapus.');
     }
 }

@@ -25,6 +25,8 @@
     @endif
 
     <x-toast />
+    <x-file-viewer />
+    <x-confirm-dialog />
     {{ $scripts ?? '' }}
 </body>
 </html>

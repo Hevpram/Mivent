@@ -18,7 +18,8 @@ document.querySelectorAll('[data-poster]').forEach(box => {
         error.classList.add('hidden');
         img.src = URL.createObjectURL(file);
         img.classList.remove('hidden');
-        empty.classList.add('hidden');   
+        empty.classList.add('hidden');
+        window.infoPopup?.('Poster Berhasil Diunggah', `Poster "${file.name}" berhasil diunggah dan akan disimpan saat formulir dikirim.`);
     }
 
     input.addEventListener('change', () => tampilkan(input.files[0]));
@@ -39,7 +40,12 @@ document.querySelectorAll('[data-poster]').forEach(box => {
         tampilkan(file);
     });
 
-    del.addEventListener('click', () => {
+    del.addEventListener('click', async () => {
+        if (img.classList.contains('hidden')) return;
+        const yakin = window.mintaKonfirmasi
+            ? await window.mintaKonfirmasi('Yakin ingin menghapus poster yang sudah diunggah?', 'Hapus Poster')
+            : window.confirm('Yakin ingin menghapus poster?');
+        if (!yakin) return;
         input.value = '';
         img.src = '';
         img.classList.add('hidden');

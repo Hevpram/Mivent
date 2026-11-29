@@ -1,19 +1,25 @@
-{{-- Penampil berkas: zoom, rotasi, unduh, layar penuh. Isi diganti lewat [data-file-switch]. --}}
-@props(['id'])
+{{-- Penampil berkas di halaman: judul + toolbar ikon (zoom, putar, unduh, layar penuh). Isi diganti lewat [data-file-switch]. --}}
+@props(['id', 'src' => null, 'title' => null, 'filename' => null, 'tinggi' => 'min-h-[420px]'])
+@php $unduh = $src ? $src . (str_contains($src, '?') ? '&' : '?') . 'unduh=1' : '#'; @endphp
 <div id="{{ $id }}" data-viewer {{ $attributes->merge(['class' => 'overflow-hidden rounded-[20px] bg-gray-50 shadow-[0_0_15px_rgba(64,103,159,0.35)]']) }}>
-    <div class="flex items-center gap-3 bg-white px-4 py-2 text-xs">
-        <button type="button" data-viewer-out class="rounded p-1 transition hover:bg-blue-50" aria-label="Perkecil"><x-ui-icon name="zoom-out" class="h-4 w-4" /></button>
-        <span data-viewer-zoom class="w-10 text-center">100%</span>
-        <button type="button" data-viewer-in class="rounded p-1 transition hover:bg-blue-50" aria-label="Perbesar"><x-ui-icon name="zoom-in" class="h-4 w-4" /></button>
-        <button type="button" data-viewer-rotate class="rounded p-1 transition hover:bg-blue-50" aria-label="Putar"><x-ui-icon name="rotate" class="h-4 w-4" /></button>
-        <span data-viewer-title class="flex-1 truncate font-semibold text-primary-200"></span>
-        <a data-viewer-download href="#" target="_blank" rel="noopener" download class="flex items-center gap-1 rounded px-2 py-1 transition hover:bg-blue-50 hover:text-primary-200"><x-ui-icon name="download" class="h-4 w-4" /> Unduh Berkas Ini</a>
-        <button type="button" onclick="this.closest('[data-viewer]').requestFullscreen?.()" class="rounded p-1 transition hover:bg-blue-50" aria-label="Layar penuh"><x-ui-icon name="zoom-in" class="h-4 w-4" /></button>
+    <div class="flex items-center justify-between gap-3 bg-white px-4 py-2">
+        <div class="flex min-w-0 items-center gap-2">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-primary-50 text-primary-200"><x-ui-icon name="file" class="h-4 w-4" /></span>
+            <div class="min-w-0">
+                <p data-viewer-title class="truncate text-sm font-bold leading-5 text-primary-200">{{ $title }}</p>
+                <p data-viewer-filename class="truncate text-xs leading-4 text-black">{{ $filename }}</p>
+            </div>
+        </div>
+        <x-viewer-toolbar prefix="viewer" :download="$unduh" />
         {{ $actions ?? '' }}
     </div>
-    <div class="flex min-h-[420px] items-center justify-center overflow-auto p-6">
+    <div class="flex {{ $tinggi }} items-center justify-center overflow-auto p-6">
         <div data-viewer-target class="w-full origin-center transition-transform duration-300">
-            <p class="text-center text-sm text-gray-100">Pilih berkas untuk ditampilkan.</p>
+            @if ($src)
+                <iframe src="{{ $src }}#toolbar=0&navpanes=0&statusbar=0&view=FitH" title="{{ $title }}" class="h-[620px] w-full rounded-lg border-0 bg-white"></iframe>
+            @else
+                <p class="text-center text-sm text-gray-100">Pilih berkas untuk ditampilkan.</p>
+            @endif
         </div>
     </div>
 </div>

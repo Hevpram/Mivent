@@ -13,6 +13,9 @@ function closeModal(id) {
     if (!m) return;
     m.classList.add('hidden');
     m.classList.remove('flex');
+    if (!m.hasAttribute('data-keep')) {
+        m.querySelectorAll('form').forEach((f) => f.reset());
+    }
     if (!document.querySelector('[data-modal].flex')) document.body.classList.remove('overflow-hidden');
 }
 window.openModal = openModal;
@@ -38,11 +41,58 @@ document.addEventListener('keydown', (e) => {
 });
 document.querySelectorAll('[data-modal-autoopen]').forEach((m) => openModal(m.dataset.modal));
 
-// ---------- Konfirmasi sebelum submit ----------
-// <form data-confirm="Yakin?"> -> dialog konfirmasi bawaan browser
+// ---------- Konfirmasi kustom (ganti window.confirm) ----------
+function mintaKonfirmasi(pesan, judul, opsi = {}) {
+    return new Promise((resolve) => {
+        const box = document.getElementById('confirm-dialog');
+        if (!box) { if (opsi.info) { window.alert(pesan); resolve(true); } else resolve(window.confirm(pesan)); return; }
+        box.querySelector('[data-cd-title]').textContent = judul || 'Konfirmasi';
+        box.querySelector('[data-cd-pesan]').textContent = pesan;
+        const ok = box.querySelector('[data-cd-ok]');
+        const batal = box.querySelector('[data-cd-batal]');
+        const labelOk = ok.dataset.label || (ok.dataset.label = ok.textContent);
+        ok.textContent = opsi.okLabel || labelOk;
+        batal.hidden = !!opsi.info;
+        box.hidden = false;
+        ok.focus({ preventScroll: true });
+        const tutup = (hasil) => { box.hidden = true; batal.hidden = false; ok.textContent = labelOk; resolve(hasil); };
+        const onOk = () => { cleanup(); tutup(true); };
+        const onBatal = () => { cleanup(); tutup(false); };
+        const onLatar = (e) => { if (e.target === box) onBatal(); };
+        const cleanup = () => {
+            ok.removeEventListener('click', onOk);
+            batal.removeEventListener('click', onBatal);
+            box.removeEventListener('click', onLatar);
+        };
+        ok.addEventListener('click', onOk);
+        batal.addEventListener('click', onBatal);
+        box.addEventListener('click', onLatar);
+    });
+}
+window.mintaKonfirmasi = mintaKonfirmasi;
+// Pop up informasi (satu tombol), mis. "berkas berhasil diunggah"
+window.infoPopup = (judul, pesan) => mintaKonfirmasi(pesan, judul, { info: true, okLabel: 'Oke' });
+
 document.querySelectorAll('form[data-confirm]').forEach((f) => {
     f.addEventListener('submit', (e) => {
-        if (!window.confirm(f.dataset.confirm)) e.preventDefault();
+        if (f.dataset.confirmOk === '1') { delete f.dataset.confirmOk; return; }
+        e.preventDefault();
+        mintaKonfirmasi(f.dataset.confirm, f.dataset.confirmTitle || 'Konfirmasi').then((ok) => {
+            if (!ok) return;
+            f.dataset.confirmOk = '1';
+            f.requestSubmit();
+        });
+    });
+});
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-confirm-click]');
+    if (!btn) return;
+    e.preventDefault();
+    mintaKonfirmasi(btn.dataset.confirmClick, btn.dataset.confirmTitle || 'Konfirmasi').then((ok) => {
+        if (!ok) return;
+        if (btn.tagName === 'A') window.location.href = btn.href;
+        else if (btn.form) btn.form.requestSubmit();
+        else btn.click();
     });
 });
 
@@ -174,6 +224,18 @@ document.querySelectorAll('[data-sie-select]').forEach((wrap) => {
         if (e.target.closest('[data-chip-remove]')) return;
         const buka = list?.classList.toggle('hidden') === false;
         wrap.querySelector('[data-sie-chevron]')?.classList.toggle('rotate-180', buka);
+        wrap.querySelector('[data-sie-toggle]').setAttribute('aria-expanded', String(buka));
+    });
+    const tutupSie = () => {
+        if (!list || list.classList.contains('hidden')) return;
+        list.classList.add('hidden');
+        wrap.querySelector('[data-sie-chevron]')?.classList.remove('rotate-180');
+        wrap.querySelector('[data-sie-toggle]')?.setAttribute('aria-expanded', 'false');
+    };
+    document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) tutupSie(); });
+    wrap.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { tutupSie(); wrap.querySelector('[data-sie-toggle]')?.focus(); }
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-sie-toggle]')) { e.preventDefault(); e.target.click(); }
     });
     let urutan = [in1.value, in2.value].filter(Boolean);
 
@@ -228,24 +290,37 @@ document.querySelectorAll('[data-steps]').forEach((form) => {
         });
         window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     };
-    // validasi bawaan browser untuk langkah aktif
-    const valid = () => {
-        const fields = steps[aktif].querySelectorAll('input, select, textarea');
+    // Validasi langkah 0..aktif (termasuk tahap 2 saat konfirmasi).
+    const validLangkah = (i) => {
+        const fields = steps[i].querySelectorAll('input, select, textarea');
         for (const f of fields) {
-            if (!f.disabled && !f.checkValidity()) {
+            if (f.disabled) continue;
+            const fileKosong = f.type === 'file' && f.required && !f.files?.length;
+            const teksKosong = f.required && f.type !== 'file' && f.type !== 'checkbox' && !String(f.value || '').trim();
+            const kotakKosong = f.type === 'checkbox' && f.required && !f.checked;
+            const tidakValid = fileKosong || teksKosong || kotakKosong || (i === aktif && !f.checkValidity() && f.type !== 'file');
+            if (tidakValid) {
+                if (i !== aktif) tampil(i);
                 if (f.type === 'file' || f.classList.contains('sr-only')) {
                     const judul = f.closest('[class*="rounded"]')?.querySelector('p')?.textContent?.trim() || 'Berkas';
                     window.toast?.('warning', 'Berkas belum diunggah', `${judul} wajib diunggah.`);
                 } else {
-                    f.reportValidity();
+                    try { f.reportValidity(); } catch (_) { window.toast?.('warning', 'Data belum lengkap', 'Lengkapi data pada langkah ini terlebih dahulu.'); }
                 }
                 return false;
             }
         }
-        const custom = steps[aktif].querySelector('[data-step-require]');
+        const custom = steps[i].querySelector('[data-step-require]');
         if (custom && !custom.value) {
+            if (i !== aktif) tampil(i);
             window.toast?.('warning', 'Belum lengkap', custom.dataset.stepRequire);
             return false;
+        }
+        return true;
+    };
+    const valid = () => {
+        for (let i = 0; i <= aktif; i++) {
+            if (!validLangkah(i)) return false;
         }
         return true;
     };
@@ -264,19 +339,24 @@ document.querySelectorAll('[data-steps]').forEach((form) => {
     tampil(aktif);
 });
 
-// ---------- Penampil berkas (zoom & rotasi gambar) ----------
+// ---------- Penampil berkas (zoom, rotasi, layar penuh) ----------
 document.querySelectorAll('[data-viewer]').forEach((v) => {
     const target = v.querySelector('[data-viewer-target]');
     let zoom = 1;
     let rot = 0;
     const apply = () => {
         if (target) target.style.transform = `scale(${zoom}) rotate(${rot}deg)`;
-        const label = v.querySelector('[data-viewer-zoom]');
+        const label = v.querySelector('[data-viewer-zoom-label]');
         if (label) label.textContent = Math.round(zoom * 100) + '%';
     };
-    v.querySelector('[data-viewer-in]')?.addEventListener('click', () => { zoom = Math.min(zoom + 0.25, 3); apply(); });
-    v.querySelector('[data-viewer-out]')?.addEventListener('click', () => { zoom = Math.max(zoom - 0.25, 0.5); apply(); });
+    v.addEventListener('viewer-reset', () => { zoom = 1; rot = 0; apply(); });
+    v.querySelector('[data-viewer-zoom-in]')?.addEventListener('click', () => { zoom = Math.min(zoom + 0.25, 3); apply(); });
+    v.querySelector('[data-viewer-zoom-out]')?.addEventListener('click', () => { zoom = Math.max(zoom - 0.25, 0.5); apply(); });
     v.querySelector('[data-viewer-rotate]')?.addEventListener('click', () => { rot = (rot + 90) % 360; apply(); });
+    v.querySelector('[data-viewer-full]')?.addEventListener('click', () => {
+        if (!document.fullscreenElement) v.requestFullscreen?.();
+        else document.exitFullscreen?.();
+    });
 });
 
 // ---------- Ganti berkas di penampil (Lihat Berkas pendaftar) ----------
@@ -284,19 +364,40 @@ document.querySelectorAll('[data-file-switch]').forEach((wrap) => {
     const frame = document.querySelector(wrap.dataset.fileSwitch);
     const show = (btn) => {
         if (!wrap.hasAttribute('data-no-highlight')) {
-        wrap.querySelectorAll('[data-file-url]').forEach((b) => b.classList.remove('bg-primary-50', 'text-primary-200'));
+        wrap.querySelectorAll('[data-file-url]').forEach((b) => {
+            b.classList.remove('bg-primary-50', 'text-primary-200');
+            b.querySelector('[data-icon-arrow]')?.classList.remove('hidden');
+            b.querySelector('[data-icon-eye]')?.classList.add('hidden');
+        });
         btn.classList.add('bg-primary-50', 'text-primary-200');
+        btn.querySelector('[data-icon-arrow]')?.classList.add('hidden');
+        btn.querySelector('[data-icon-eye]')?.classList.remove('hidden');
         }
         if (!frame) return;
         const url = btn.dataset.fileUrl;
-        const isPdf = /\.pdf($|\?)/i.test(url);
-        frame.querySelector('[data-viewer-target]').innerHTML = isPdf
-            ? `<iframe src="${url}" class="h-[560px] w-full rounded-lg bg-white" title="Berkas"></iframe>`
-            : `<img src="${url}" alt="Berkas" class="mx-auto max-h-[560px] rounded-lg object-contain">`;
+        const nama = btn.dataset.fileOriginal || '';
+        const isImg = /\.(png|jpe?g|gif|webp)$/i.test(nama) || /\.(png|jpe?g|gif|webp)($|\?)/i.test(url);
+        const target = frame.querySelector('[data-viewer-target]');
+        target.textContent = '';
+        if (isImg) {
+            const img = document.createElement('img');
+            img.src = url; img.alt = btn.dataset.fileName || 'Berkas';
+            img.className = 'mx-auto max-h-[560px] rounded-lg object-contain';
+            target.appendChild(img);
+        } else {
+            const ifr = document.createElement('iframe');
+            ifr.src = url + '#toolbar=0&navpanes=0&statusbar=0&view=FitH';
+            ifr.title = btn.dataset.fileName || 'Berkas';
+            ifr.className = 'h-[560px] w-full rounded-lg bg-white';
+            target.appendChild(ifr);
+        }
+        frame.dispatchEvent(new Event('viewer-reset'));
         const title = frame.querySelector('[data-viewer-title]');
         if (title) title.textContent = btn.dataset.fileName || '';
+        const fn = frame.querySelector('[data-viewer-filename]');
+        if (fn) fn.textContent = nama;
         const dl = frame.querySelector('[data-viewer-download]');
-        if (dl) dl.href = url;
+        if (dl) dl.href = url + (url.includes('?') ? '&' : '?') + 'unduh=1';
     };
     wrap.querySelectorAll('[data-file-url]').forEach((btn) => btn.addEventListener('click', () => show(btn)));
     // tampilkan berkas pertama tanpa memicu klik (agar modal tidak ikut terbuka)
@@ -327,3 +428,11 @@ document.querySelectorAll('[data-steps]').forEach((form) => {
     document.querySelectorAll('[data-step-goto]').forEach((b) => b.addEventListener('click', sync));
     sync();
 });
+
+// ---------- Gambar cadangan (avatar inisial / poster default) bila gagal dimuat ----------
+document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.dataset.fallback || img.dataset.fallbackUsed) return;
+    img.dataset.fallbackUsed = '1';
+    img.src = img.dataset.fallback;
+}, true);

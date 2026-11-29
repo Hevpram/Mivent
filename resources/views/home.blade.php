@@ -1,10 +1,10 @@
 {{-- Landing page / Beranda (Figma: Landing Page 7:1321 & Landing Page - Sebelum Login 10:24670) --}}
 <x-layout title="Beranda">
     {{-- ===== Hero ===== --}}
-    <section class="flex justify-center px-[98px] pb-20 pt-20">
-        <div class="flex w-[1244px] items-center gap-20">
-            <div class="flex w-[665px] shrink-0 flex-col items-start gap-5">
-                <h1 data-domino class="text-gradient-mivent w-[641px] text-5xl font-bold leading-normal">Semua Event dalam Satu Tempat</h1>
+    <section class="flex justify-center px-6 xl:px-[98px] pb-20 pt-20">
+        <div class="flex w-full max-w-[1244px] items-center gap-8 xl:gap-20">
+            <div class="flex min-w-0 w-full max-w-[665px] flex-col items-start gap-5">
+                <h1 data-domino class="text-gradient-mivent w-full max-w-[641px] text-5xl font-bold leading-normal">Semua Event dalam Satu Tempat</h1>
                 <p data-domino class="text-lg text-black">Temukan seminar sains, kompetisi riset, olimpiade matematika, workshop laboratorium, dan kepanitiaan ormawa dengan perolehan poin SKP maksimal.</p>
 
                 {{-- Pencarian cepat -> halaman Jelajahi Event (prototype: Cari Event -> Event) --}}
@@ -16,15 +16,8 @@
                                 class="w-[200px] bg-transparent text-sm font-light text-black placeholder:text-gray-100 focus:outline-none">
                             <span class="h-[18.5px] w-px bg-black"></span>
                         </label>
-                        <label class="relative flex items-center gap-6">
-                            <select name="kategori[]" aria-label="Kategori" class="cursor-pointer appearance-none bg-transparent pr-[44px] text-sm font-light text-black transition hover:text-primary-200 focus:outline-none">
-                                <option value="">Semua Kategori</option>
-                                @foreach (\App\Models\Kategori::orderBy('id')->get() as $k)
-                                    <option value="{{ $k->id }}">{{ $k->nama }}</option>
-                                @endforeach
-                            </select>
-                            <img src="{{ asset('mivent_assets/icons/chevron-down.svg') }}" alt="" class="pointer-events-none absolute right-0 h-[10px] w-[20px]">
-                        </label>
+                        <x-dropdown name="kategori[]" size="hero" label="Kategori" placeholder="Semua Kategori" class="w-[180px] shrink-0"
+                            :options="['' => 'Semua Kategori'] + \App\Models\Kategori::orderBy('id')->pluck('nama', 'id')->all()" />
                         <span class="h-[18.5px] w-px bg-black"></span>
                         <button type="submit" class="rounded-[5px] bg-primary-150 px-4 py-1 text-base font-bold text-white transition-all duration-300 hover:bg-primary-200">Cari Event</button>
                     </div>
@@ -47,8 +40,8 @@
 
     {{-- ===== Apa itu Mivent ===== --}}
     <div class="h-[100px] bg-gradient-to-b from-background to-white"></div>
-    <section class="flex min-h-[494px] justify-center bg-white px-[99px] pb-[69px] pt-[63px]">
-        <div class="flex w-[1245px] items-start justify-between">
+    <section class="flex min-h-[494px] justify-center bg-white px-6 xl:px-[99px] pb-[69px] pt-[63px]">
+        <div class="flex w-full max-w-[1245px] items-start justify-between gap-8">
             <div class="flex w-[666px] flex-col items-start gap-2 text-black">
                 <h2 data-domino class="text-4xl font-bold">Apa itu <span class="text-gradient-mivent">Mivent?</span></h2>
                 <div data-domino class="flex flex-col gap-3 text-base">
@@ -77,8 +70,8 @@
     <div class="h-[100px] bg-gradient-to-b from-white to-background"></div>
 
     {{-- ===== Kenapa Harus Mivent ===== --}}
-    <section class="flex justify-center px-20 py-[75px]">
-        <div class="flex w-[1280px] flex-col items-center gap-8">
+    <section class="flex justify-center px-6 py-[75px] xl:px-20">
+        <div class="flex w-full max-w-[1280px] flex-col items-center gap-8">
             <div class="flex w-[746px] flex-col items-center text-center text-black">
                 <h2 data-domino class="text-4xl font-bold">Kenapa Harus <span class="text-gradient-mivent">Mivent?</span></h2>
                 <p data-domino class="text-base">Dirancang khusus untuk memfasilitasi kebutuhan sivitas akademika sains dalam berkegiatan, berprestasi, dan mengklaim hak kredit kemahasiswaan.</p>
@@ -106,17 +99,17 @@
 
     {{-- ===== Event Terdekat ===== --}}
     <div class="h-[100px] bg-gradient-to-b from-background to-white"></div>
-    <section class="flex justify-center bg-white px-20 py-[14px]">
-        <div class="flex w-[1280px] flex-col items-center gap-8">
+    <section class="flex justify-center overflow-x-hidden bg-white px-6 py-[14px] xl:px-20">
+        <div class="flex w-full max-w-[1280px] flex-col items-center gap-8">
             <div class="flex w-[746px] flex-col items-center text-center">
                 <h2 data-domino class="text-4xl font-bold text-black"><span class="text-gradient-mivent">Event</span> Terdekat</h2>
                 <p data-domino class="text-base text-black">Temukan berbagai event menarik yang akan berlangsung. Pilih kegiatan sesuai minatmu, daftarkan diri, dan jangan lewatkan kesempatan mendapatkan pengalaman baru.</p>
             </div>
-            <div class="flex w-full items-center justify-center gap-8">
+            <div class="@container grid w-full grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 @forelse ($events as $event)
-                    <x-event-item :event="$event" />
+                    <x-event-item :event="$event" fluid />
                 @empty
-                    <p class="rounded-[20px] bg-primary-50 px-6 py-10 text-center text-sm text-gray-100 shadow-[0_0_8px_rgba(64,103,159,0.25)]">Belum ada event yang dipublikasikan.</p>
+                    <p class="rounded-[20px] bg-primary-50 px-6 py-10 text-center text-sm text-gray-100 shadow-[0_0_8px_rgba(64,103,159,0.25)] sm:col-span-2 xl:col-span-3">Belum ada event yang dipublikasikan.</p>
                 @endforelse
             </div>
             {{-- prototype: Lihat Semua Event -> Event --}}

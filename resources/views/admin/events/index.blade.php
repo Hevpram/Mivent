@@ -19,10 +19,7 @@
             </div>
             <div class="flex w-[211px] flex-col gap-1">
                 <label for="status" class="text-sm text-black">Status</label>
-                <select style="background-image: url('{{ asset('mivent_assets/icons/k-chevron.svg') }}')" id="status" name="status" class="cursor-pointer appearance-none rounded-[6px] border border-gray-100 bg-white bg-[length:13px_6.5px] bg-[position:right_8px_center] bg-no-repeat p-2 pr-7 text-xs text-black drop-shadow-[0_0_4px_rgba(64,103,159,0.25)] transition-all duration-300 hover:border-primary-200 focus:border-primary-200 focus:outline-none">
-                    <option value="">Total Keseluruhan Kegiatan</option>
-                    @foreach (['menunggu' => 'Menunggu Verifikasi', 'revisi' => 'Verifikasi ditolak', 'pendaftaran' => 'Sedang Berlangsung', 'seleksi' => 'Proses Seleksi', 'selesai' => 'Acara Selesai'] as $v => $n)<option value="{{ $v }}" @selected(request('status') === $v)>{{ $n }}</option>@endforeach
-                </select>
+                <x-dropdown name="status" id="status" size="sm" label="Status" :selected="request('status')" :options="['' => 'Total Keseluruhan Kegiatan', 'menunggu' => 'Menunggu Verifikasi', 'revisi' => 'Verifikasi ditolak', 'dibatalkan' => 'Dibatalkan', 'pendaftaran' => 'Sedang Berlangsung', 'seleksi' => 'Proses Seleksi', 'selesai' => 'Acara Selesai']" />
             </div>
             <div class="flex w-[289px] flex-col gap-1">
                 <label for="q" class="text-sm text-black">Filter Event</label>

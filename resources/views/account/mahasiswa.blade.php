@@ -27,16 +27,22 @@
                         </div>
                         <div class="flex items-center gap-3 px-7">
                             <div class="relative h-[100.7px] w-[103px] shrink-0">
-                                <img id="avatar-preview" src="{{ $user->avatarUrl() }}" alt="Foto profil" class="size-[92px] rounded-[20px] border-[3px] border-primary-200 object-cover">
+                                <img id="avatar-preview" src="{{ $user->avatarUrl() }}" data-fallback="{{ $user->initialAvatarUrl() }}" alt="Foto profil" class="size-[92px] rounded-[20px] border-[3px] border-primary-200 object-cover">
                                 <span class="absolute left-[68.5px] top-[66.2px] flex size-[34.5px] items-center justify-center rounded-[6px] bg-primary-200"><img src="{{ asset('mivent_assets/icons/camera-badge.svg') }}" alt="" class="h-[25.362px] w-[25.134px]"></span>
                             </div>
                             <div class="flex flex-1 flex-col items-start gap-1.5">
                                 <p class="text-lg font-bold leading-7 text-black">Upload Foto Baru</p>
                                 <p class="text-sm leading-5 text-black">Unggah foto dengan format JPG, JPEG, atau PNG dengan ukuran maksimum 500 kB</p>
-                                <label class="flex cursor-pointer items-center justify-center rounded-[10px] border border-primary-200 bg-primary-50 px-3 py-1 text-sm font-bold leading-5 text-primary-200 transition-all duration-300 hover:bg-primary-200 hover:text-white">
-                                    Upload Foto<input type="file" name="avatar" accept=".jpg,.jpeg,.png" data-image-preview="#avatar-preview" data-max-kb="500" data-autosubmit class="sr-only">
-                                </label>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label class="flex cursor-pointer items-center justify-center rounded-[10px] border border-primary-200 bg-primary-50 px-3 py-1 text-sm font-bold leading-5 text-primary-200 transition-all duration-300 hover:bg-primary-200 hover:text-white">
+                                        Upload Foto<input type="file" name="avatar" accept=".jpg,.jpeg,.png" data-crop-avatar data-crop-preview="#avatar-preview" data-max-kb="500" class="sr-only">
+                                    </label>
+                                    @if ($user->avatar)
+                                        <button type="submit" form="hapus-foto" data-confirm="Yakin ingin menghapus foto profil?" class="rounded-[10px] border border-red-100 bg-white px-3 py-1 text-sm font-bold leading-5 text-red-100 transition-all duration-300 hover:bg-red-50">Hapus Foto</button>
+                                    @endif
+                                </div>
                                 <x-field-error name="avatar" />
+                                <button type="submit" class="flex items-center justify-center rounded-[10px] border border-primary-200 bg-primary-50 px-3 py-1 text-sm font-bold leading-5 text-primary-200 transition-all duration-300 hover:bg-primary-200 hover:text-white">Simpan Perubahan</button>
                             </div>
                         </div>
                     </form>
@@ -70,7 +76,7 @@
                     <button data-domino type="button" data-modal-open="logout" class="flex w-full items-center justify-center rounded-[10px] bg-primary-150 px-8 py-2 text-base font-bold text-white drop-shadow-[0_0_4px_rgba(64,103,159,0.5)] transition-all duration-300 hover:bg-primary-200">Logout Akun Mivent</button>
                 </div>
 
-                <div class="flex w-[489px] shrink-0 flex-col gap-5">
+                <div class="flex min-w-0 flex-1 flex-col gap-5">
                     @include('partials.password-card')
 
                     {{-- Informasi Sertifikat --}}
@@ -89,5 +95,8 @@
             </div>
         </div>
     </section>
+        @if ($user->avatar)
+        <form id="hapus-foto" method="POST" action="{{ route('account.avatar.destroy') }}" class="hidden">@csrf @method('DELETE')</form>
+    @endif
     <x-logout-modal />
 </x-layout>

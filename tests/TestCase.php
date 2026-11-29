@@ -19,6 +19,7 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         $this->withoutVite();
         Storage::fake('public');
+        Storage::fake('local');
     }
 
     protected function mahasiswa(): User { return User::where('email', 'mahasiswa@mivent.test')->firstOrFail(); }

@@ -29,10 +29,10 @@
                     </div>
                 </div>
             </div>
-            <p class="-ml-[51px] w-[610px] text-center text-sm font-semibold text-white/80">&copy; {{ date('Y') }} Mivent. All Rights Reserved.</p>
+            <p class="-ml-[51px] w-[610px] text-center text-sm font-semibold text-white/80">&copy; 2026 Mivent. All Rights Reserved.</p>
         </aside>
-        <main class="relative flex flex-1 items-center rounded-l-[80px] bg-primary-50 py-12 pl-[124px] pr-[125px] shadow-[-18px_0_47.5px_rgba(234,240,246,0.25)]">
-            <div class="w-[581px]">{{ $slot }}</div>
+        <main class="relative flex flex-1 items-center justify-center rounded-l-[80px] bg-primary-50 px-[80px] py-12 shadow-[-18px_0_47.5px_rgba(234,240,246,0.25)]">
+            <div class="w-full max-w-[581px]">{{ $slot }}</div>
         </main>
     </div>
 </x-layout>

@@ -35,10 +35,8 @@
                         </div>
                         <div>
                             <label for="jurusan_id" class="font-medium text-black">Program Studi FMIPA <span class="text-red-100">*</span></label>
-                            <select style="background-image: url('{{ asset('mivent_assets/icons/field-chevron.svg') }}')" id="jurusan_id" name="jurusan_id" required class="mt-2 cursor-pointer appearance-none bg-[length:13px_6.5px] bg-[position:right_16px_center] bg-no-repeat h-10 w-full rounded-[6px] border border-gray-100 bg-white px-3 text-sm text-black drop-shadow-[0_0_4px_rgba(64,103,159,0.25)] transition placeholder:text-gray-100 focus:border-primary-200 focus:outline-none {{ $field('jurusan_id') }}">
-                                <option value="">Pilih Program Studi</option>
-                                @foreach ($jurusan as $j)<option value="{{ $j->id }}" @selected(old('jurusan_id') == $j->id)>{{ $j->nama }}</option>@endforeach
-                            </select>
+                            <x-dropdown name="jurusan_id" id="jurusan_id" class="mt-2" placeholder="Pilih Program Studi" required="Pilih program studi terlebih dahulu."
+                                :selected="old('jurusan_id')" :options="$jurusan->pluck('nama', 'id')->all()" />
                             <x-field-error name="jurusan_id" />
                         </div>
                         <div>
@@ -48,10 +46,8 @@
                         </div>
                         <div>
                             <label for="angkatan" class="font-medium text-black">Angkatan Masuk <span class="text-red-100">*</span></label>
-                            <select style="background-image: url('{{ asset('mivent_assets/icons/field-chevron.svg') }}')" id="angkatan" name="angkatan" required class="mt-2 cursor-pointer appearance-none bg-[length:13px_6.5px] bg-[position:right_16px_center] bg-no-repeat h-10 w-full rounded-[6px] border border-gray-100 bg-white px-3 text-sm text-black drop-shadow-[0_0_4px_rgba(64,103,159,0.25)] transition placeholder:text-gray-100 focus:border-primary-200 focus:outline-none {{ $field('angkatan') }}">
-                                <option value="">Pilih Tahun Angkatan</option>
-                                @for ($y = now()->year + 1; $y >= 2015; $y--)<option value="{{ $y }}" @selected(old('angkatan') == $y)>{{ $y }}</option>@endfor
-                            </select>
+                            <x-dropdown name="angkatan" id="angkatan" class="mt-2" placeholder="Pilih Tahun Angkatan" required="Pilih tahun angkatan terlebih dahulu."
+                                :selected="old('angkatan')" :options="collect(range(now()->year + 1, 2015))->mapWithKeys(fn ($y) => [$y => $y])->all()" />
                             <p class="mt-1 text-xs text-black">Tahun registrasi semester awal kamu.</p><x-field-error name="angkatan" />
                         </div>
                         <div>

@@ -173,7 +173,7 @@
     }
     /* Tab pil (Figma: Status Kepanitiaan — Proses Seleksi / Hasil Seleksi / Sertifikat) */
     .tab-pill {
-        @apply flex items-center justify-center rounded-[5px] px-4 py-1 text-base text-gray-100 transition-all duration-300 hover:text-primary-200;
+        @apply flex items-center justify-center rounded-[5px] whitespace-nowrap px-3 py-1 text-sm text-gray-100 transition-all duration-300 hover:text-primary-200;
     }
     .tab-pill.is-active {
         @apply rounded-[10px] bg-white text-black;
@@ -256,3 +256,11 @@
     [data-domino] { opacity: 1 !important; transform: none !important; transition: none !important; }
     [data-toast], [data-toast].is-leaving, [data-toast-bar] { animation: none; }
 }
+
+
+/* Sembunyikan ikon mata bawaan peramban (biar hanya tombol kustom di kanan) */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+

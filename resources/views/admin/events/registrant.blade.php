@@ -31,18 +31,18 @@
         <div data-domino class="card mt-4 p-4 text-sm"><p class="font-semibold text-primary-200">Alasan Mendaftar</p><p class="mt-1">{{ $registration->alasan }}</p></div>
     @endif
 
-    <div class="mt-6 grid grid-cols-[256px_1fr] items-start gap-6">
+    <div class="mt-6 grid grid-cols-[minmax(340px,400px)_minmax(0,1fr)] items-start gap-6">
         <div class="space-y-4">
             <div data-domino data-file-switch="#berkas-viewer" class="card p-4">
-                <h2 class="text-xl font-bold text-primary-200">Checklist Dokumen Mahasiswa</h2>
+                <h2 class="text-lg font-bold text-primary-200">Checklist Dokumen Mahasiswa</h2>
                 <div class="mt-3 space-y-2">
                     @forelse ($registration->files as $f)
-                        @php $url = Files::url($f->path); @endphp
+                        @php $url = route('files.registration', [$registration, $f]); @endphp
                         @if ($url)
-                            <button type="button" data-file-url="{{ $url }}" data-file-name="{{ $f->label }}" class="group flex w-full items-center gap-2 rounded-lg border border-primary-100 bg-white p-2 text-left transition hover:bg-blue-50">
+                            <button type="button" data-file-url="{{ $url }}" data-file-name="{{ $f->label }}" data-file-original="{{ \App\Support\Files::displayName($f->path, $f->label) }}" class="group flex w-full items-center gap-2 rounded-lg border border-primary-100 bg-white p-2 text-left transition hover:bg-blue-50">
                                 <x-ui-icon name="file" class="h-6 w-6 shrink-0 text-primary-200" />
-                                <span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-primary-200">{{ $f->label }}</span><span class="block truncate text-xs">{{ basename($f->path) }}</span></span>
-                                @if ($f->salah)<x-ui-icon name="alert" class="h-4 w-4 text-red-100" />@else<x-ui-icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" />@endif
+                                <span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-primary-200">{{ $f->label }}</span><span class="block truncate text-xs">{{ \App\Support\Files::displayName($f->path, $f->label) }}</span></span>
+                                @if ($f->salah)<x-ui-icon name="alert" class="h-4 w-4 text-red-100" />@else<span data-file-icon><x-ui-icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" data-icon-arrow /><x-ui-icon name="eye" class="hidden h-4 w-4" data-icon-eye /></span>@endif
                             </button>
                         @else
                             <div class="flex items-center gap-2 rounded-lg border border-red-100 bg-red-50 p-2 text-xs"><x-ui-icon name="file" class="h-5 w-5" /> {{ $f->label }} — tidak diisi</div>
@@ -56,16 +56,16 @@
             @if ($bisaSeleksi)
                 <form data-domino method="POST" action="{{ route('manage.keputusan', [$event, $registration]) }}" class="card p-4">
                     @csrf
-                    <h2 class="text-xl font-bold text-primary-200">Lembar Keputusan & Seleksi</h2>
+                    <h2 class="text-lg font-bold text-primary-200">Lembar Keputusan &amp; Seleksi</h2>
                     @if ($berkasTahap && $registration->files->isNotEmpty())
                         <p class="mt-2 text-xs">Centang berkas yang salah, lalu tulis catatannya.</p>
                         <div class="mt-2 space-y-2">
                             @foreach ($registration->files as $f)
                                 <div class="group rounded-lg has-[:checked]:bg-white has-[:checked]:p-2 has-[:checked]:shadow-[0_0_8px_rgba(64,103,159,0.35)]">
-                                    <label class="flex cursor-pointer items-start gap-2 text-sm"><input type="checkbox" name="salah[]" value="{{ $f->id }}" class="peer mt-0.5 accent-primary-200" @checked(in_array($f->id, old('salah', $registration->files->where('salah', true)->pluck('id')->all())))> {{ $f->label }}</label>
+                                    <label class="flex cursor-pointer items-start gap-2 text-sm"><input type="checkbox" id="salah-{{ $f->id }}" name="salah[]" value="{{ $f->id }}" class="peer mt-0.5 accent-primary-200" @checked(in_array($f->id, old('salah', $registration->files->where('salah', true)->pluck('id')->all())))> {{ $f->label }}</label>
                                     <div class="mt-2 hidden rounded-lg border border-primary-50 p-2 group-has-[:checked]:block">
                                         <label for="catatan-{{ $f->id }}" class="text-sm">Deskripsi Singkat Kesalahan <span class="text-red-100">*</span></label>
-                                        <input id="catatan-{{ $f->id }}" name="catatan[{{ $f->id }}]" value="{{ old('catatan.' . $f->id, $f->catatan) }}" maxlength="255" class="input mt-1 h-8 text-sm" placeholder="Contoh: berkas belum ada tanda tangan">
+                                        <input id="catatan-{{ $f->id }}" name="catatan[{{ $f->id }}]" data-required-if="#salah-{{ $f->id }}" value="{{ old('catatan.' . $f->id, $f->catatan) }}" maxlength="255" class="input mt-1 h-8 text-sm" placeholder="Contoh: berkas belum ada tanda tangan">
                                     </div>
                                 </div>
                             @endforeach
@@ -74,12 +74,21 @@
                     @else
                         <p class="mt-2 text-xs">Tentukan hasil {{ $berkasTahap ? 'seleksi berkas' : 'wawancara' }} untuk pendaftar ini.</p>
                     @endif
+                    @if ($registration->keputusan)
+                        <p class="mt-4 rounded-lg bg-blue-50 px-3 py-3 text-sm text-primary-200">
+                            @if ($berkasTahap && $registration->keputusan === 'tolak' && $registration->files->where('salah', true)->isNotEmpty())
+                                Data terdapat kesalahan pada bagian {{ $registration->files->where('salah', true)->pluck('label')->implode(' dan ') }} sehingga sedang menunggu perbaikan.
+                            @elseif ($registration->keputusan === 'terima')
+                                Berkas telah ditandai sesuai dan sedang menunggu "Simpan Hasil".
+                            @else
+                                Keputusan sementara: <b>{{ $registration->keputusan === 'terima' ? 'Diterima' : 'Ditolak' }}</b>
+                            @endif
+                        </p>
+                    @else
                     <div class="mt-4 grid grid-cols-2 gap-2 text-sm font-semibold">
                         <button name="keputusan" value="tolak" class="rounded-md border border-red-100 bg-red-50 py-2 text-red-100 transition hover:bg-red-100 hover:text-white">{{ $berkasTahap ? 'Tandai Berkas Salah' : 'Tidak Lolos' }}</button>
                         <button name="keputusan" value="terima" class="rounded-md border border-green-100 bg-green-50 py-2 text-green-150 transition hover:bg-green-100 hover:text-white">{{ $berkasTahap ? 'Tandai Berkas Sesuai' : 'Lolos' }}</button>
                     </div>
-                    @if ($registration->keputusan)
-                        <p class="mt-2 text-center text-xs">Keputusan sementara: <b>{{ $registration->keputusan === 'terima' ? 'Diterima' : 'Ditolak' }}</b></p>
                     @endif
                 </form>
             @endif

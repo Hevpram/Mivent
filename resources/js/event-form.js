@@ -202,8 +202,17 @@ document.querySelectorAll('[data-event-form]').forEach((form) => {
         if (add) bukaModal(add.dataset.repeaterAdd);
         if (edit) bukaModal(edit.dataset.edit, Number(edit.dataset.index));
         if (del) {
-            state[del.dataset.hapus].splice(Number(del.dataset.index), 1);
-            render();
+            const jenis = del.dataset.hapus;
+            const nama = { timeline: 'tahapan', syarat: 'syarat', divisi: 'sie' }[jenis] || 'data';
+            const tanya = window.mintaKonfirmasi
+                ? window.mintaKonfirmasi(`Yakin ingin menghapus ${nama} ini? Data yang dihapus tidak dapat dikembalikan.`, `Hapus ${nama.charAt(0).toUpperCase() + nama.slice(1)}`)
+                : Promise.resolve(window.confirm(`Hapus ${nama} ini?`));
+            tanya.then((ok) => {
+                if (!ok) return;
+                state[jenis].splice(Number(del.dataset.index), 1);
+                render();
+                window.toast?.('success', 'Berhasil', `Data ${nama} berhasil dihapus.`);
+            });
         }
     });
     modal?.querySelectorAll('[data-repeater-tab]').forEach((b) => b.addEventListener('click', () => {
@@ -244,11 +253,19 @@ document.querySelectorAll('[data-file-drop]').forEach((box) => {
     const nama = box.querySelector('[data-file-name]');
     if (!zone || !input) return;
 
+    const preview = box.querySelector('[data-file-preview]');
     const tampil = () => {
         const f = input.files[0];
-        if (!nama) return;
-        nama.textContent = f ? `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)` : '';
-        nama.classList.toggle('hidden', !f);
+        if (nama) {
+            nama.textContent = f ? f.name : '';
+            nama.classList.toggle('hidden', !f);
+        }
+        if (preview) {
+            preview.classList.toggle('hidden', !f);
+            const tautan = preview.querySelector('[data-file-open]');
+            if (tautan && f) tautan.href = URL.createObjectURL(f);
+        }
+        if (f) window.infoPopup?.('Berkas Berhasil Diunggah', `File "${f.name}" berhasil diunggah dan akan disimpan saat formulir dikirim.`);
     };
     input.addEventListener('change', tampil);
     zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('border-primary-200', 'bg-blue-50'); });

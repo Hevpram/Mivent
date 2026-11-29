@@ -16,7 +16,7 @@
         @if ($u)
             {{-- Sudah login: foto + nama -> Pengaturan Akun --}}
             <a href="{{ route('account.edit') }}" class="navbar_user flex w-[164.732px] items-center justify-end gap-2 text-sm font-medium text-black transition hover:opacity-80">
-                <img src="{{ $u->avatarUrl() }}" alt="Foto profil" class="size-[47px] rounded-full object-cover">
+                <img src="{{ $u->avatarUrl() }}" data-fallback="{{ $u->initialAvatarUrl() }}" alt="Foto profil" class="size-[47px] rounded-full object-cover">
                 <span class="w-[94px] truncate">{{ \Illuminate\Support\Str::of($u->name)->explode(' ')->take(2)->implode(' ') }}</span>
             </a>
         @else

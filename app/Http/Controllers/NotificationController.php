@@ -16,7 +16,7 @@ class NotificationController extends Controller
     {
         $request->user()->notifications()->findOrFail($id)->markAsRead();
 
-        return back();
+        return back()->with('success', '1 Pesan Telah Terbaca');
     }
 
     /** Buka tautan notifikasi sekaligus menandai dibaca. */
@@ -30,15 +30,17 @@ class NotificationController extends Controller
 
     public function readAll(Request $request)
     {
-        $request->user()->unreadNotifications->markAsRead();
+        $belum = $request->user()->unreadNotifications;
+        $jumlah = $belum->count();
+        $belum->markAsRead();
 
-        return back()->with('success', 'Semua notifikasi ditandai dibaca.');
+        return back()->with($jumlah ? 'success' : 'info', $jumlah ? "{$jumlah} Pesan Telah Terbaca" : 'Tidak ada pesan yang belum dibaca.');
     }
 
     public function destroy(Request $request, string $id)
     {
         $request->user()->notifications()->findOrFail($id)->delete();
 
-        return back()->with('success', 'Notifikasi dihapus.');
+        return back()->with('success', '1 Pesan Telah Dihapus');
     }
 }

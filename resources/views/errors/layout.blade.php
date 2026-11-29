@@ -28,10 +28,18 @@
     <div class="code">@yield('code')</div>
     <h1>@yield('title')</h1>
     <p>@yield('message')</p>
+    @php $beranda = auth()->check() ? auth()->user()->homeRoute() : url('/'); @endphp
     <div class="act">
-        <button type="button" class="o" onclick="history.length > 1 ? history.back() : location.assign('{{ url('/') }}')">Kembali</button>
-        <a class="p" href="{{ url('/') }}">Ke Beranda</a>
+        <button type="button" class="o" id="err-back">Kembali</button>
+        <a class="p" href="{{ $beranda }}" target="_top">Ke Beranda</a>
     </div>
+    <script>
+    document.getElementById("err-back").addEventListener("click", function () {
+        var w = window.top || window;
+        if (w.history.length > 1) w.history.back();
+        else w.location.assign(@json($beranda));
+    });
+    </script>
 </main>
 </body>
 </html>

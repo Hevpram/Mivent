@@ -15,20 +15,28 @@ class AdminMiscTest extends TestCase
         $this->actingAs($this->fmipa())->post(route('fmipa.ormawa.store'), ['nama' => 'X'])->assertSessionHasErrors(['nama_ketua', 'email', 'password', 'sk_ormawa'], null, 'tambah');
         $this->post(route('fmipa.ormawa.store'), [
             'nama' => 'Himpunan Mahasiswa Data Science', 'nama_ketua' => 'Ayu', 'nomor_telpon' => '081828283783',
-            'email' => 'hmds@mivent.test', 'akun_sosmed' => '@hmds', 'password' => 'Ormawa@123', 'password_confirmation' => 'Ormawa@123',
+            'email' => 'hmds@mivent.test', 'username' => 'hmds', 'singkatan' => 'HMDS', 'akun_sosmed' => '@hmds', 'password' => 'Ormawa@123', 'password_confirmation' => 'Ormawa@123',
             'sk_ormawa' => UploadedFile::fake()->create('sk.pdf', 20, 'application/pdf'),
         ])->assertRedirect(route('fmipa.ormawa.index'))->assertSessionHas('success');
         $u = User::where('email', 'hmds@mivent.test')->firstOrFail();
         $this->assertSame('HMDS', $u->organisasi->singkatan);
+        $this->assertSame('hmds', $u->username);
         $this->get(route('fmipa.ormawa.index'))->assertOk()->assertSee('Himpunan Mahasiswa Data Science');
 
-        $this->put(route('fmipa.ormawa.update', $u), ['password' => 'a', 'password_confirmation' => 'b'])->assertSessionHasErrors('password', null, 'akun' . $u->id);
-        $this->put(route('fmipa.ormawa.update', $u), ['password' => 'Ganti@123', 'password_confirmation' => 'Ganti@123'])->assertSessionHas('success');
+        $this->put(route('fmipa.ormawa.update', $u), ['username' => 'hmds', 'password' => 'a', 'password_confirmation' => 'b'])->assertSessionHasErrors('password', null, 'akun' . $u->id);
+        $this->put(route('fmipa.ormawa.update', $u), ['username' => 'hmdsbaru', 'password' => 'Ganti@123', 'password_confirmation' => 'Ganti@123'])->assertSessionHas('success');
         $this->assertTrue(Hash::check('Ganti@123', $u->fresh()->password));
-        $this->put(route('fmipa.ormawa.update', $this->mahasiswa()), ['password' => 'Ganti@123', 'password_confirmation' => 'Ganti@123'])->assertNotFound();
+        $this->assertSame('hmdsbaru', $u->fresh()->username);
+        $this->put(route('fmipa.ormawa.update', $this->mahasiswa()), ['username' => 'x', 'password' => 'Ganti@123', 'password_confirmation' => 'Ganti@123'])->assertNotFound();
 
+        $this->post(route('fmipa.ormawa.deactivate', $u))->assertRedirect(route('fmipa.ormawa.index'));
+        $this->assertFalse($u->fresh()->is_active);
         $this->post('/logout');
-        $this->post('/login', ['identifier' => 'hmds@mivent.test', 'password' => 'Ganti@123'])->assertRedirect(route('dashboard'));
+        $this->post('/login', ['identifier' => 'hmdsbaru', 'password' => 'Ganti@123'])->assertSessionHasErrors('identifier');
+        $this->actingAs($this->fmipa())->post(route('fmipa.ormawa.activate', $u))->assertRedirect(route('fmipa.ormawa.index'));
+        $this->assertTrue($u->fresh()->is_active);
+        $this->post('/logout');
+        $this->post('/login', ['identifier' => 'hmdsbaru', 'password' => 'Ganti@123'])->assertRedirect(route('dashboard'));
     }
 
     public function test_notifications_read_open_and_delete(): void

@@ -10,7 +10,7 @@
 
     // Daftar berkas (dipakai di langkah 2 & ringkasan langkah 3)
     $berkas = [];
-    foreach ($sertif as $f => $label) $berkas[] = ['name' => "berkas[$f]", 'label' => $label, 'path' => $user->{$f}, 'required' => ! $user->{$f}];
+    foreach ($sertif as $f => $label) $berkas[] = ['name' => "berkas[$f]", 'label' => $label, 'path' => $user->{$f}, 'required' => ! $user->{$f}, 'viewUrl' => $user->{$f} ? route('files.user', [$user, $f]) : null];
     if ($panitia && $event->req_instagram) $berkas[] = ['name' => 'berkas[instagram]', 'label' => 'Bukti Follow Instagram', 'path' => null, 'required' => true];
     foreach ($syaratBerkas as $s) $berkas[] = ['name' => "syarat[{$s->id}]", 'label' => $s->deskripsi, 'path' => null, 'required' => true];
     $idBerkas = fn ($name) => 'bk-' . trim(preg_replace('/[^a-z0-9]+/i', '-', $name), '-');
@@ -29,7 +29,7 @@
         <div class="flex flex-col items-center gap-[60px]">
             <div class="flex flex-col items-center gap-2 text-center">
                 <h1 data-domino class="text-4xl font-bold text-black">Pendaftaran <span class="text-gradient-mivent">Event</span></h1>
-                <p data-domino class="h-[60px] w-[868px] text-lg text-black">Temukan jawaban dari pertanyaan yang paling sering ditanyakan seputar layanan FMIPA Event.</p>
+                <p data-domino class="w-[868px] max-w-full text-lg text-black">Lengkapi data diri, berkas persyaratan, dan pilihan posisi untuk mendaftar pada {{ $event->nama_kegiatan }}.</p>
             </div>
 
             <div class="flex w-[925px] flex-col items-start gap-10">
@@ -44,7 +44,7 @@
                                 <img src="{{ asset('mivent_assets/icons/sync-cloud.svg') }}" alt="" class="mt-0.5 h-[14.667px] w-[20.167px]">
                                 <div class="flex flex-1 flex-col gap-1">
                                     <p class="text-sm font-bold text-primary-200">Sinkronisasi Pangkalan Data Otomatis</p>
-                                    <p class="text-xs text-black">Data akademik di bawah ini diambil langsung dari Mivent. Perubahan data induk hanya dapat dilakukan melalui Bagian <a href="{{ route('account.edit') }}" class="transition-colors hover:text-primary-200 hover:underline">Edit Akun</a>.</p>
+                                    <p class="text-sm text-black">Data akademik di bawah ini diambil langsung dari Mivent. Perubahan data induk hanya dapat dilakukan melalui Bagian <a href="{{ route('account.edit') }}" class="transition-colors hover:text-primary-200 hover:underline">Edit Akun</a>.</p>
                                 </div>
                             </div>
                             <div class="grid w-full grid-cols-2 gap-5">
@@ -56,7 +56,7 @@
                                 <div class="flex flex-col gap-1">
                                     <label for="phone" class="text-sm font-medium leading-5 text-black">Nomor Telp <span class="text-red-100">*</span></label>
                                     <input id="phone" name="phone" value="{{ old('phone', $user->phone) }}" required pattern="[0-9]{10,13}" inputmode="numeric" class="h-[35px] w-full rounded-[5px] border-[0.5px] border-gray-100 bg-white pl-2 text-sm leading-5 text-black transition focus:border-primary-200 focus:outline-none @error('phone') border-red-100 @enderror">
-                                    <p class="text-xs font-light text-black">Jika anda merubahnya, pastikan nomor yang dimasukkan merupakan nomor telpon aktif</p>
+                                    <p class="text-sm font-light text-black">Jika anda merubahnya, pastikan nomor yang dimasukkan merupakan nomor telpon aktif</p>
                                     <x-field-error name="phone" />
                                 </div>
                             </div>
@@ -86,7 +86,7 @@
                                     <p class="text-base font-bold text-primary-200">{{ $panitia ? 'Berkas Wajib Persyaratan Kepanitiaan' : 'Berkas Wajib Persyaratan' }}</p>
                                     <div class="grid w-full grid-cols-2 gap-5">
                                         @foreach ($berkas as $b)
-                                            <x-berkas-card :name="$b['name']" :label="$b['label']" :path="$b['path']" :required="$b['required']" auto />
+                                            <x-berkas-card :name="$b['name']" :label="$b['label']" :path="$b['path']" :required="$b['required']" :view-url="$b['viewUrl'] ?? null" auto />
                                         @endforeach
                                     </div>
                                 </div>
@@ -113,7 +113,7 @@
                                                 <template data-sie-chip>
                                                     <span class="flex items-center gap-1 rounded-[5px] bg-primary-200 px-2 py-0.5 text-xs font-semibold leading-4 text-white"><span data-chip-label></span><button type="button" data-chip-remove aria-label="Hapus" class="flex size-3 items-center justify-center rounded-full transition hover:bg-primary-150"><img src="{{ asset('mivent_assets/icons/chip-x.svg') }}" alt="" class="size-[5px]"></button></span>
                                                 </template>
-                                                <div data-sie-list class="flex flex-col gap-2 rounded-[6px] border border-gray-100 bg-white px-3 py-2 drop-shadow-[0_0_4px_rgba(64,103,159,0.25)]">
+                                                <div data-sie-list class="hidden flex-col gap-2 rounded-[6px] [&:not(.hidden)]:flex border border-gray-100 bg-white px-3 py-2 drop-shadow-[0_0_4px_rgba(64,103,159,0.25)]">
                                                     @foreach ($event->divisi as $d)
                                                         <label class="group flex cursor-pointer items-center gap-2.5 border-b border-primary-200 pb-[5px] pr-[13px] text-xs font-medium leading-5 text-black transition-colors last:border-b-0 has-[:disabled]:cursor-not-allowed has-[:disabled]:text-gray-100">
                                                             <x-checkbox data-sie data-nama="{{ $d->nama }}" value="{{ $d->id }}" radius="rounded-[3px]" />
@@ -152,7 +152,7 @@
                             <div class="flex w-full items-start gap-5">
                                 <div class="{{ $kotak }} flex-1">
                                     <p class="flex items-center gap-2 text-sm font-bold capitalize text-primary-200"><img src="{{ asset('mivent_assets/icons/ic-user.svg') }}" alt="" class="size-[10.667px]"> Identitas Pendaftar</p>
-                                    <div class="flex flex-col gap-3 text-xs leading-[15px] text-black">
+                                    <div class="flex flex-col gap-3 text-sm leading-5 text-black">
                                         @foreach (['Nama Lengkap' => $user->name, 'NIM Mahasiswa' => $user->nim, 'Program Studi FMIPA' => $user->jurusan?->nama, 'Angkatan FMIPA' => $user->angkatan, 'Email Mahasiswa' => $user->email] as $k => $v)
                                             <p class="flex justify-between gap-3"><span class="shrink-0">{{ $k }} :</span><b class="text-right font-semibold">{{ $v }}</b></p>
                                         @endforeach
@@ -161,7 +161,7 @@
                                 </div>
                                 <div class="{{ $kotak }} flex-1">
                                     <p class="flex items-center gap-2 text-sm font-bold capitalize text-primary-200"><img src="{{ asset('mivent_assets/icons/ic-rekap.svg') }}" alt="" class="h-[13.333px] w-[12.667px]"> Rekapan Pilihan</p>
-                                    <div class="flex flex-col gap-3 text-xs leading-[15px] text-black">
+                                    <div class="flex flex-col gap-3 text-sm leading-5 text-black">
                                         <p class="flex justify-between gap-3"><span class="shrink-0">Peran Pendaftaran :</span><b class="font-semibold">{{ $panitia ? 'Panitia Pelaksana' : 'Peserta' }}</b></p>
                                         @if ($panitia)
                                             <p class="flex justify-between gap-3"><span class="shrink-0">Divisi Pilihan 1 :</span><b data-mirror-sie="1" class="text-right font-semibold">-</b></p>
@@ -182,12 +182,12 @@
                                                     <img src="{{ asset('mivent_assets/icons/file-doc.svg') }}" alt="" class="size-8 shrink-0">
                                                     <div class="flex min-w-0 flex-col gap-0.5">
                                                         <p class="text-sm font-bold leading-[18px] text-primary-200">{{ $b['label'] }}</p>
-                                                        <p data-mirror-file="#{{ $idBerkas($b['name']) }}" data-default="{{ $b['path'] ? basename($b['path']) : 'Belum ada berkas' }}" class="truncate text-xs leading-[15px] text-black">{{ $b['path'] ? basename($b['path']) : 'Belum ada berkas' }}</p>
+                                                        <p data-mirror-file="#{{ $idBerkas($b['name']) }}" data-default="{{ $b['path'] ? \App\Support\Files::displayName($b['path'], $b['label']) : 'Belum ada berkas' }}" class="truncate text-xs leading-[15px] text-black">{{ $b['path'] ? \App\Support\Files::displayName($b['path'], $b['label']) : 'Belum ada berkas' }}</p>
                                                     </div>
                                                 </div>
                                                 <div class="flex justify-end">
                                                     @if ($b['path'])
-                                                        <a href="{{ \App\Support\Files::url($b['path']) }}" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-[6px] border border-primary-200 bg-primary-200 px-2.5 py-1 text-xs font-medium leading-[16.5px] text-white transition-all duration-300 hover:bg-primary-150"><img src="{{ asset('mivent_assets/icons/eye-white.svg') }}" alt="" class="h-[10.469px] w-4"> Lihat Berkas</a>
+                                                        <a href="{{ $b['viewUrl'] ?? '#' }}" data-view-file data-view-name="{{ $b['label'] }}" data-view-filename="{{ $b['path'] ? \App\Support\Files::displayName($b['path'], $b['label']) : '' }}" class="flex items-center gap-2 rounded-[6px] border border-primary-200 bg-primary-200 px-2.5 py-1 text-xs font-medium leading-[16.5px] text-white transition-all duration-300 hover:bg-primary-150"><img src="{{ asset('mivent_assets/icons/eye-white.svg') }}" alt="" class="h-[10.469px] w-4"> Lihat Berkas</a>
                                                     @endif
                                                 </div>
                                             </div>
@@ -206,7 +206,7 @@
                         <div class="{{ $kartu }} items-center px-8 py-4">
                             <div class="flex w-[858px] flex-col gap-2.5">
                                 {{-- prototype: Kirim Pendaftaran Sekarang -> Daftar Event 4 (modal Konfirmasi Registrasi) --}}
-                                <button type="submit" class="btn-fill-nav group w-full">Kirim Pendaftaran Sekarang <img src="{{ asset('mivent_assets/icons/ic-send.svg') }}" alt="" class="h-[20.067px] w-5 transition-transform duration-300 group-hover:translate-x-1"></button>
+                                <button type="submit" class="btn-fill-nav group w-full !bg-primary-200">Kirim Pendaftaran Sekarang <img src="{{ asset('mivent_assets/icons/ic-send.svg') }}" alt="" class="h-[20.067px] w-5 transition-transform duration-300 group-hover:translate-x-1"></button>
                                 {{-- prototype: Edit Data atau Formasi Berkas -> Daftar Event 1 --}}
                                 <button type="button" data-step-goto="0" class="btn-outline-nav group w-full"><img src="{{ asset('mivent_assets/icons/ic-pencil.svg') }}" alt="" class="size-[17px]"> Edit Data atau Formasi Berkas</button>
                             </div>

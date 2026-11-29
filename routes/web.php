@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\FileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,10 @@ use Illuminate\Support\Facades\Route;
 | Halaman publik (bisa dibuka tanpa login)
 |--------------------------------------------------------------------------
 */
+
+Route::get('/media/event/{event}/poster', [FileController::class, 'eventPoster'])->name('files.poster');
+Route::get('/media/organisasi/{organisasi}/logo', [FileController::class, 'orgLogo'])->name('files.logo');
+
 Route::get('/', [EventController::class, 'home'])->name('home');
 Route::get('/event', [EventController::class, 'index'])->name('events.index');
 Route::get('/event/{event}', [EventController::class, 'show'])->whereNumber('event')->name('events.show');
@@ -49,10 +54,19 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    Route::get('/media/event/{event}/sik', [FileController::class, 'eventSik'])->name('files.sik');
+    Route::get('/media/pendaftaran/{registration}/berkas/{file}', [FileController::class, 'registrationFile'])->name('files.registration');
+    Route::get('/media/pengguna/{user}/{field}', [FileController::class, 'userField'])->name('files.user')->where('field', 'avatar|sertifikat_lkmm|sertifikat_pkkmb_jurusan|sertifikat_pkkmb_fakultas|sertifikat_pengalaman');
+    Route::get('/media/organisasi/{organisasi}/sk', [FileController::class, 'orgSk'])->name('files.sk');
+    Route::get('/media/sertifikat/{sertifikat}', [FileController::class, 'sertifikat'])->name('files.sertifikat');
+
+
     // Pengaturan akun (semua role)
     Route::get('/akun', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('/akun', [AccountController::class, 'update'])->name('account.update');
+    Route::delete('/akun/foto', [AccountController::class, 'destroyAvatar'])->name('account.avatar.destroy');
     Route::put('/akun/password', [AccountController::class, 'password'])->name('account.password');
+    Route::post('/akun/password/cek', [AccountController::class, 'checkPassword'])->name('account.password.check');
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.readAll');
     Route::get('/notifikasi/{id}/buka', [NotificationController::class, 'open'])->name('notifications.open');
@@ -89,11 +103,16 @@ Route::middleware('auth')->group(function () {
             Route::get('/{event}', [ManageEventController::class, 'show'])->name('show');
             Route::get('/{event}/edit', [EventFormController::class, 'edit'])->name('edit');
             Route::put('/{event}', [EventFormController::class, 'update'])->name('update');
+            Route::post('/{event}/batal', [ManageEventController::class, 'batal'])->name('batal');
             Route::post('/{event}/seleksi', [ManageEventController::class, 'seleksi'])->name('seleksi');
             Route::post('/{event}/tahap', [ManageEventController::class, 'tahap'])->name('tahap');
             Route::get('/{event}/export', [ManageEventController::class, 'export'])->name('export');
             Route::get('/{event}/template-sertifikat', [ManageEventController::class, 'template'])->name('template');
             Route::post('/{event}/sertifikat', [ManageEventController::class, 'uploadSertifikat'])->name('sertifikat.store');
+            Route::post('/{event}/sertifikat/template', [ManageEventController::class, 'uploadTemplate'])->name('sertifikat.template');
+            Route::get('/{event}/sertifikat/template/pratinjau', [ManageEventController::class, 'templatePreview'])->name('sertifikat.preview');
+            Route::post('/{event}/sertifikat/generate', [ManageEventController::class, 'generateSertifikat'])->name('sertifikat.generate');
+            Route::post('/{event}/sertifikat/kirim', [ManageEventController::class, 'kirimSertifikat'])->name('sertifikat.kirim');
             Route::delete('/{event}/sertifikat/{sertifikat}', [ManageEventController::class, 'deleteSertifikat'])->name('sertifikat.destroy');
             Route::get('/{event}/pendaftar/{registration}', [ManageEventController::class, 'registrant'])->name('registrant');
             Route::post('/{event}/pendaftar/{registration}/keputusan', [ManageEventController::class, 'keputusan'])->name('keputusan');
@@ -116,5 +135,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/akun-ormawa', [OrmawaAccountController::class, 'index'])->name('ormawa.index');
         Route::post('/akun-ormawa', [OrmawaAccountController::class, 'store'])->name('ormawa.store');
         Route::put('/akun-ormawa/{account}', [OrmawaAccountController::class, 'update'])->name('ormawa.update');
+        Route::post('/akun-ormawa/{account}/nonaktifkan', [OrmawaAccountController::class, 'deactivate'])->name('ormawa.deactivate');
+        Route::post('/akun-ormawa/{account}/aktifkan', [OrmawaAccountController::class, 'activate'])->name('ormawa.activate');
     });
 });

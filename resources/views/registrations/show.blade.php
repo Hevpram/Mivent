@@ -3,13 +3,14 @@
     $r = $registration;
     $panitia = $event->isPanitia();
     $wa = fn ($no) => 'https://wa.me/' . preg_replace('/^0/', '62', preg_replace('/\D/', '', (string) $no));
-    $sertifikat = $r->status === 'diterima' ? $r->sertifikat() : null;
+    $sertifikat = $r->status === 'diterima' ? $r->sertifikat(true) : null;
     $salah = $r->files->where('salah', true);
+    $formTutup = $event->tahap !== 'seleksi_berkas' || $event->status !== 'disetujui';
     $tabAwal = $sertifikat ? 'sertifikat' : (in_array($r->status, ['diterima', 'ditolak']) ? 'hasil' : 'proses');
     $pengumuman = $event->timelines->first(fn ($t) => str_contains(strtolower($t->nama_tahapan), 'pengumuman'));
-    $kartu = 'flex w-[487px] flex-col gap-5 rounded-[20px] bg-primary-50 px-6 py-5 drop-shadow-[0_0_7.5px_rgba(64,103,159,0.75)]';
+    $kartu = 'flex w-full flex-col gap-4 rounded-[20px] bg-primary-50 px-6 py-5 drop-shadow-[0_0_7.5px_rgba(64,103,159,0.75)]';
     $kotak = 'rounded-[10px] bg-white px-3 py-2 drop-shadow-[0_0_4px_rgba(64,103,159,0.5)]';
-    $tombol = 'flex w-full items-center justify-center gap-[18px] rounded-[10px] bg-primary-150 px-8 py-2 text-base font-bold text-white drop-shadow-[0_0_4px_rgba(64,103,159,0.5)] transition-all duration-300 hover:bg-primary-200';
+    $tombol = 'flex w-full items-center justify-center gap-3 rounded-[10px] bg-primary-200 px-6 py-2 text-sm font-bold text-white drop-shadow-[0_0_4px_rgba(64,103,159,0.5)] transition-all duration-300 hover:bg-primary-150';
     $dataDaftar = [
         'Nama Event' => strtoupper($event->nama_kegiatan),
         'Tanggal Pelaksanaan' => $event->rentangTanggal(),
@@ -20,35 +21,35 @@
       + ['Status' => $r->statusLabel(), 'Waktu Submit' => $r->created_at->translatedFormat('l, d F Y')];
 @endphp
 <x-layout :title="$event->nama_kegiatan">
-    <section class="relative isolate flex justify-center px-[155px] pb-[84px] pt-20">
-        <div class="pointer-events-none absolute inset-x-0 top-[634px] -z-10">
+    <section class="relative isolate flex justify-center px-10 pb-16 pt-12 xl:px-[120px]">
+        <div class="pointer-events-none absolute inset-x-0 top-[520px] -z-10">
             <div class="h-[100px] bg-gradient-to-b from-background to-white"></div>
             <div class="h-[494px] bg-white"></div>
             <div class="h-[100px] bg-gradient-to-b from-white to-background"></div>
         </div>
-        <div class="flex w-[1130px] flex-col items-start gap-3">
+        <div class="flex w-full max-w-[1040px] flex-col items-start gap-3">
             {{-- prototype: Kembali Ke Event Di Ikuti -> Event Di Ikuti --}}
             <x-back-link data-domino :href="route('registrations.index')" label="Kembali Ke Event Di Ikuti" />
 
-            <div class="flex w-full flex-col items-end gap-10">
+            <div class="flex w-full flex-col items-end gap-7">
                 @include('partials.event-hero')
 
-                <div class="flex w-full items-start gap-11">
+                <div class="flex w-full items-start gap-7">
                     {{-- Tentang Kegiatan --}}
-                    <div data-domino class="flex w-[599px] shrink-0 flex-col gap-5 rounded-[20px] bg-primary-50 px-6 py-5 drop-shadow-[0_0_7.5px_rgba(64,103,159,0.75)]">
+                    <div data-domino class="flex min-w-0 flex-1 flex-col gap-4 rounded-[20px] bg-primary-50 px-6 py-5 drop-shadow-[0_0_7.5px_rgba(64,103,159,0.75)]">
                         <div class="flex items-center gap-4">
                             <img src="{{ asset('mivent_assets/icons/sec-tentang.svg') }}" alt="" class="h-[29.5px] w-[23.6px]">
-                            <h2 class="text-2xl font-bold text-primary-200">Tentang Kegiatan</h2>
+                            <h2 class="text-xl font-bold text-primary-200">Tentang Kegiatan</h2>
                         </div>
-                        <div class="prose-mivent text-base text-black [&_p]:mb-4 [&_p:last-child]:mb-0">{!! clean($event->deskripsi) !!}</div>
+                        <div class="prose-mivent text-sm leading-6 text-black [&_p]:mb-4 [&_p:last-child]:mb-0">{!! clean($event->deskripsi) !!}</div>
                     </div>
 
-                    <div class="flex flex-col gap-10">
+                    <div class="flex w-[440px] shrink-0 flex-col gap-7">
                         {{-- Status Kepanitiaan --}}
                         <div data-domino class="{{ $kartu }}" data-tabs="{{ $tabAwal }}">
                             <div class="flex items-center gap-4">
                                 <img src="{{ asset('mivent_assets/icons/sec-status.svg') }}" alt="" class="h-[26px] w-[23.4px]">
-                                <h2 class="text-2xl font-bold text-primary-200">Status {{ $panitia ? 'Kepanitiaan' : 'Kepesertaan' }}</h2>
+                                <h2 class="text-xl font-bold text-primary-200">Status {{ $panitia ? 'Kepanitiaan' : 'Kepesertaan' }}</h2>
                             </div>
                             {{-- prototype: tab Proses Seleksi / Hasil Seleksi / Sertifikat --}}
                             <div class="flex w-fit gap-1.5 rounded-[10px] bg-gray-50 px-2 py-1">
@@ -64,7 +65,7 @@
                                         <img src="{{ asset('mivent_assets/icons/alert-red.svg') }}" alt="" class="size-5">
                                         <div class="flex flex-1 flex-col gap-1">
                                             <p class="text-sm font-bold text-red-100">Berkas Anda Salah</p>
-                                            <p class="text-xs text-black">Silakan klik tombol <b>“Update Kesalahan Berkas”</b> untuk memperbaiki dan memperbarui berkas Anda.</p>
+                                            <p class="text-xs text-black">{{ $formTutup ? "Form perbaikan telah ditutup." : "Silakan klik tombol “Update Kesalahan Berkas” untuk memperbaiki dan memperbarui berkas Anda." }}</p>
                                         </div>
                                     </div>
                                 @elseif (session('berkas_diperbarui'))
@@ -79,25 +80,29 @@
                                 <div class="flex flex-col gap-4">
                                     <div class="{{ $kotak }} flex flex-col gap-3">
                                         @foreach ($dataDaftar as $k => $v)
-                                            <div class="flex items-center justify-between gap-2 text-xs leading-[15px] text-black">
-                                                <span class="w-[144px] shrink-0">{{ $k }} :</span>
-                                                <b class="w-[261px] text-right font-semibold">{{ $v }}</b>
+                                            <div class="flex items-start justify-between gap-3 text-[13px] leading-[18px] text-black">
+                                                <span class="w-[140px] shrink-0">{{ $k }} :</span>
+                                                <b class="min-w-0 flex-1 text-right font-semibold">{{ $v }}</b>
                                             </div>
                                         @endforeach
                                     </div>
                                     @if ($salah->isEmpty() && ! session('berkas_diperbarui') && $pengumuman)
                                         <div class="{{ $kotak }} flex items-center gap-5">
                                             <img src="{{ asset('mivent_assets/icons/bell.svg') }}" alt="" class="h-[19.192px] w-[18.715px]">
-                                            <p class="flex-1 text-xs leading-[15px] text-black">Pengumuman hasil akhir {{ $panitia ? 'kepanitiaan' : 'kepesertaan' }} akan diumumkan pada <b>{{ $pengumuman->tanggal_mulai?->translatedFormat('j F Y') }}</b> melalui website Mivent.</p>
+                                            <p class="flex-1 text-[13px] leading-[18px] text-black">Pengumuman hasil akhir {{ $panitia ? 'kepanitiaan' : 'kepesertaan' }} akan diumumkan pada <b>{{ $pengumuman->tanggal_mulai?->translatedFormat('j F Y') }}</b> melalui website Mivent.</p>
                                         </div>
                                     @endif
                                 </div>
                                 @if ($salah->isNotEmpty())
-                                    <a href="{{ route('registrations.pdf', $r) }}" class="group flex w-full items-center justify-center gap-[18px] rounded-[10px] border border-primary-150 px-8 py-2 text-base font-bold text-primary-150 shadow-[0_0_8px_rgba(64,103,159,0.5)] transition-all duration-300 hover:bg-primary-150 hover:text-white">
+                                    <a href="{{ route('registrations.pdf', $r) }}" class="group flex w-full items-center justify-center gap-[18px] rounded-[10px] border border-primary-150 px-6 py-2 text-sm font-bold text-primary-150 shadow-[0_0_8px_rgba(64,103,159,0.5)] transition-all duration-300 hover:bg-primary-150 hover:text-white">
                                         <img src="{{ asset('mivent_assets/icons/printer-outline.svg') }}" alt="" class="h-[19.8px] w-[22px] transition group-hover:brightness-0 group-hover:invert"> Unduh Bukti Pendaftaran PDF
                                     </a>
+                                    @if ($formTutup)
+                                        <p class="rounded-[10px] bg-yellow-50 px-3 py-2 text-sm text-yellow-100">Form perbaikan telah ditutup karena tahap seleksi berkas sudah berakhir.</p>
+                                    @else
                                     {{-- prototype: Update Kesalahan Berkas -> modal Update Berkas Anda --}}
                                     <button type="button" data-modal-open="perbaiki-berkas" class="{{ $tombol }}">Update Kesalahan Berkas</button>
+                                    @endif
                                 @else
                                     <a href="{{ route('registrations.pdf', $r) }}" class="{{ $tombol }}"><img src="{{ asset('mivent_assets/icons/printer.svg') }}" alt="" class="h-[19.8px] w-[22px]"> Unduh Bukti Pendaftaran PDF</a>
                                 @endif
@@ -152,11 +157,11 @@
                                         <p class="text-xs font-bold leading-[15px] text-black">Diberikan Kepada :</p>
                                         <div class="flex flex-col gap-3">
                                             @foreach (['Nama Lengkap' => auth()->user()->name, 'Nama Event' => strtoupper($event->nama_kegiatan), 'Tanggal Pelaksanaan' => $event->rentangTanggal(), 'Lokasi Event' => $event->lokasi, 'Kategori SKP' => $event->skp?->nama ?? '-', 'Penyelenggara' => $event->organisasi?->nama, 'Sebagai' => $panitia ? 'Panitia ' . ($r->divisiDiterima?->nama ?? $r->divisi?->nama) : 'Peserta'] as $k => $v)
-                                                <div class="flex items-center justify-between gap-2 text-xs leading-[15px] text-black"><span class="w-[96px] shrink-0">{{ $k }} :</span><b class="text-right font-semibold">{{ $v }}</b></div>
+                                                <div class="flex items-center justify-between gap-2 text-[13px] leading-[18px] text-black"><span class="w-[96px] shrink-0">{{ $k }} :</span><b class="text-right font-semibold">{{ $v }}</b></div>
                                             @endforeach
                                         </div>
                                     </div>
-                                    <a href="{{ \App\Support\Files::url($sertifikat->file_sertif) }}" target="_blank" rel="noopener" download class="{{ $tombol }}"><img src="{{ asset('mivent_assets/icons/download-white.svg') }}" alt="" class="size-4"> Unduh E-Sertifikat Resmi (PDF)</a>
+                                    <a href="{{ route('files.sertifikat', [$sertifikat, 'unduh' => 1]) }}" class="{{ $tombol }}"><img src="{{ asset('mivent_assets/icons/download-white.svg') }}" alt="" class="size-4"> Unduh E-Sertifikat Resmi (PDF)</a>
                                 @else
                                     <div class="{{ $kotak }} flex items-center gap-5">
                                         <img src="{{ asset('mivent_assets/icons/bell.svg') }}" alt="" class="h-[19.192px] w-[18.715px]">
@@ -170,7 +175,7 @@
                         <div data-domino class="{{ $kartu }}">
                             <div class="flex items-center gap-4">
                                 <img src="{{ asset('mivent_assets/icons/sec-bantuan.svg') }}" alt="" class="h-[24.6px] w-[27.333px]">
-                                <h2 class="text-2xl font-bold text-primary-200">Pusat Bantuan &amp; Narahubung</h2>
+                                <h2 class="text-xl font-bold text-primary-200">Pusat Bantuan &amp; Narahubung</h2>
                             </div>
                             <p class="text-sm text-black">Jika ada pertanyaan lebih lanjut atau kendala, bisa langsung menghubungi Contact Person berikut:</p>
                             <div class="flex flex-col gap-2">
@@ -197,7 +202,7 @@
                 <span class="rounded-[10px] bg-green-50 px-3 py-1 text-xs font-bold text-green-150">Pendaftaran Berhasil Terkirim</span>
                 <p id="sukses-judul" class="text-base font-bold text-black">Konfirmasi Registrasi {{ $panitia ? 'Panitia' : 'Peserta' }}</p>
                 <p class="w-[454px] text-center text-sm text-black">Terima kasih, berkas pendaftaran Anda untuk kegiatan {{ $event->nama_kegiatan }} telah masuk ke dalam sistem {{ $panitia ? 'seleksi' : 'pendaftaran' }}.</p>
-                <div class="grid w-full grid-cols-[300px_175px] gap-3 rounded-[10px] border border-gray-100 bg-white px-3 py-2 text-xs leading-[15px] text-black drop-shadow-[0_0_4px_rgba(64,103,159,0.25)]">
+                <div class="grid w-full grid-cols-[300px_175px] gap-3 rounded-[10px] border border-gray-100 bg-white px-3 py-2 text-sm leading-5 text-black drop-shadow-[0_0_4px_rgba(64,103,159,0.25)]">
                     <div class="flex flex-col gap-1"><span>Pendaftar :</span><b class="font-semibold">{{ auth()->user()->name }}</b></div>
                     <div class="flex flex-col gap-1"><span>Waktu Submit :</span><b class="font-semibold">{{ $r->created_at->translatedFormat('l, d F Y') }}</b></div>
                     <div class="flex flex-col gap-1"><span>{{ $panitia ? 'Posisi Pilihan :' : 'Peran :' }}</span>
@@ -215,7 +220,7 @@
 
 
     {{-- Modal Update Berkas Anda (Figma: Event Di Ikuti - Update Berkas 7:4181) --}}
-    @if ($salah->isNotEmpty())
+    @if ($salah->isNotEmpty() && ! $formTutup)
         <div data-modal="perbaiki-berkas" @if ($errors->any()) data-modal-autoopen @endif class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/20 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="perbaiki-judul">
             <form data-modal-panel method="POST" action="{{ route('registrations.berkas', $r) }}" enctype="multipart/form-data" data-once class="flex max-h-[92vh] w-[489px] flex-col items-center gap-4 overflow-y-auto rounded-[10px] bg-primary-50 py-4 drop-shadow-[0_0_4px_rgba(64,103,159,0.5)]">
                 @csrf
@@ -235,12 +240,12 @@
                                 <img src="{{ asset('mivent_assets/icons/file-doc.svg') }}" alt="" class="size-8">
                                 <div class="flex min-w-0 flex-col gap-0.5">
                                     <p class="text-sm font-bold leading-[18px] text-primary-200">{{ $f->label }}</p>
-                                    <p id="{{ $fid }}-label" data-empty="{{ $f->path ? basename($f->path) : 'Belum ada file' }}" class="truncate text-xs leading-[15px] text-black">{{ $f->path ? basename($f->path) : 'Belum ada file' }}</p>
+                                    <p id="{{ $fid }}-label" data-empty="{{ $f->path ? \App\Support\Files::displayName($f->path, $f->label) : 'Belum ada file' }}" class="truncate text-xs leading-[15px] text-black">{{ $f->path ? \App\Support\Files::displayName($f->path, $f->label) : 'Belum ada file' }}</p>
                                 </div>
                             </div>
                             <div class="flex items-start justify-between">
                                 @if ($f->path)
-                                    <a href="{{ \App\Support\Files::url($f->path) }}" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-[6px] border border-primary-200 px-2.5 py-1 text-xs font-medium leading-[16.5px] text-primary-200 transition-all duration-300 hover:bg-blue-50"><img src="{{ asset('mivent_assets/icons/eye-outline.svg') }}" alt="" class="h-[10.469px] w-4"> Lihat Berkas</a>
+                                    <a href="{{ route('files.registration', [$registration, $f]) }}" data-view-file data-view-name="{{ $f->label }}" data-view-filename="{{ \App\Support\Files::displayName($f->path, $f->label) }}" class="flex items-center gap-2 rounded-[6px] border border-primary-200 px-2.5 py-1 text-xs font-medium leading-[16.5px] text-primary-200 transition-all duration-300 hover:bg-blue-50"><img src="{{ asset('mivent_assets/icons/eye-outline.svg') }}" alt="" class="h-[10.469px] w-4"> Lihat Berkas</a>
                                 @else
                                     <span></span>
                                 @endif
@@ -253,7 +258,7 @@
                         </div>
                     @endforeach
                 </div>
-                <button type="submit" class="flex w-[430px] items-center justify-center rounded-[10px] bg-primary-150 px-8 py-2 text-base font-bold text-white drop-shadow-[0_0_4px_rgba(64,103,159,0.5)] transition-all duration-300 hover:bg-primary-200">Update Kesalahan Berkas</button>
+                <button type="submit" class="flex w-[430px] items-center justify-center rounded-[10px] bg-primary-150 px-6 py-2 text-sm font-bold text-white drop-shadow-[0_0_4px_rgba(64,103,159,0.5)] transition-all duration-300 hover:bg-primary-200">Update Kesalahan Berkas</button>
             </form>
         </div>
     @endif

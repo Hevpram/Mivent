@@ -45,12 +45,21 @@ class AuthController extends Controller
         if (! $user->email_verified_at) {
             self::sendVerificationCode($user);
             $request->session()->put('verify_email', $user->email);
+            $request->session()->put('verify_remember', $request->boolean('remember'));
 
             return redirect()->route('verification.show')->with('info', 'Akun belum terverifikasi. Kode baru sudah dikirim ke email kamu.');
         }
 
-        Auth::login($user, $request->boolean('remember'));
+        $ingat = $request->boolean('remember');
+        Auth::login($user, $ingat);
         $request->session()->regenerate();
+
+        // "Ingat saya": simpan NIM/ID terakhir (1 tahun) untuk mengisi otomatis form login
+        if ($ingat) {
+            cookie()->queue(cookie('last_login_id', $data['identifier'], 60 * 24 * 365));
+        } else {
+            cookie()->queue(cookie()->forget('last_login_id'));
+        }
 
         return redirect()->intended($user->homeRoute())->with('success', 'Selamat datang, ' . $user->name . '!');
     }
@@ -143,6 +152,15 @@ class AuthController extends Controller
 
         $user->forceFill(['email_verified_at' => now(), 'verification_code' => null, 'verification_expires_at' => null])->save();
         $request->session()->forget('verify_email');
+
+        // Verifikasi dari alur login: langsung masuk dengan pilihan "Ingat saya" yang sama
+        if ($request->session()->has('verify_remember') && $user->is_active) {
+            $ingat = (bool) $request->session()->pull('verify_remember');
+            Auth::login($user, $ingat);
+            $request->session()->regenerate();
+
+            return redirect()->intended($user->homeRoute())->with('success', 'Email berhasil diverifikasi. Selamat datang, ' . $user->name . '!');
+        }
 
         return redirect()->route('login')->with('success', 'Email berhasil diverifikasi. Silakan login.');
     }

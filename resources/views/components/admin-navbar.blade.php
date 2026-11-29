@@ -18,8 +18,12 @@
             <a href="{{ route('account.edit') }}" class="transition-transform duration-300 hover:scale-110" aria-label="Profil">
                 <img src="{{ asset('mivent_assets/icons/a-user.svg') }}" alt="" class="h-[22.573px] w-[19.692px]">
             </a>
-            <a href="{{ route('notifications') }}" class="transition-transform duration-300 hover:scale-110" aria-label="Notifikasi">
-                <img src="{{ asset('mivent_assets/icons/' . (auth()->user()->unreadNotifications()->exists() ? 'a-bell' : 'a-bell-plain') . '.svg') }}" alt="" class="h-[21.473px] w-[19.165px]">
+            @php $belumDibaca = auth()->user()->unreadNotifications()->count(); @endphp
+            <a href="{{ route('notifications') }}" class="relative flex items-center justify-center p-1 transition-transform duration-300 hover:scale-110" aria-label="Notifikasi">
+                <img src="{{ asset('mivent_assets/icons/a-bell-plain.svg') }}" alt="" class="h-[21.473px] w-[19.165px]">
+                @if ($belumDibaca > 0)
+                    <span class="absolute -right-0.5 -top-0.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-red-100 px-1 text-[9px] font-bold leading-none text-white">{{ $belumDibaca > 99 ? '99+' : $belumDibaca }}</span>
+                @endif
             </a>
         </div>
     </div>

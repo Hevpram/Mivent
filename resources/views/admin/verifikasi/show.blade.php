@@ -1,13 +1,13 @@
 {{-- Detail Verifikasi Event (Admin FMIPA) --}}
-@php $sik = \App\Support\Files::url($event->surat_izin_kegiatan); @endphp
+@php $sik = $event->sikUrl(); @endphp
 <x-admin-layout title="Verifikasi {{ $event->nama_kegiatan }}">
     @include('partials.event-body', ['registration' => null, 'back' => route('fmipa.verifikasi.index'), 'backLabel' => 'Kembali Ke Verifikasi Event'])
 
     <div data-domino class="card mt-6 p-6">
         <h2 class="flex items-center gap-3 text-xl font-bold text-primary-200"><x-ui-icon name="file" class="h-6 w-6" /> Surat Izin Kegiatan</h2>
         @if ($sik)
-            <iframe src="{{ $sik }}" title="Surat Izin Kegiatan" class="mt-4 h-[640px] w-full rounded-lg border border-gray-50 bg-white"></iframe>
-            <a href="{{ $sik }}" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary-200 hover:underline"><x-ui-icon name="download" class="h-4 w-4" /> Buka / unduh SIK</a>
+            <x-viewer id="sik-viewer" class="mt-4" :src="$sik" title="Surat Izin Kegiatan"
+                :filename="\App\Support\Files::displayName($event->surat_izin_kegiatan, 'Surat Izin Kegiatan ' . $event->nama_kegiatan)" />
         @else
             <p class="mt-4 rounded-lg bg-yellow-50 px-4 py-6 text-center text-sm">Surat Izin Kegiatan belum diunggah.</p>
         @endif
@@ -41,10 +41,8 @@
             <form method="POST" action="{{ route('fmipa.verifikasi.approve', $event) }}" data-once>
                 @csrf
                 <label for="skp_id" class="text-sm font-medium">Kategori SKP <span class="text-red-100">*</span></label>
-                <select id="skp_id" name="skp_id" required class="input mt-2 cursor-pointer">
-                    <option value="">Pilih Kategori SKP</option>
-                    @foreach ($skp as $s)<option value="{{ $s->id }}" @selected(old('skp_id', $event->skp_id) == $s->id)>{{ $s->nama }}</option>@endforeach
-                </select>
+                <x-dropdown name="skp_id" id="skp_id" class="mt-2" placeholder="Pilih Kategori SKP" required="Pilih kategori SKP terlebih dahulu."
+                    :selected="old('skp_id', $event->skp_id)" :options="$skp->pluck('nama', 'id')->all()" />
                 <x-field-error name="skp_id" />
                 <div class="mt-4 flex justify-end gap-3"><button type="button" data-modal-close class="btn-outline-nav">Batal</button><button type="submit" class="btn-fill-nav">Setujui &amp; Tayangkan</button></div>
             </form>
