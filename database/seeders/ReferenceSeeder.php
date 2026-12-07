@@ -8,7 +8,7 @@ use App\Models\Organisasi;
 use App\Models\Skp;
 use Illuminate\Database\Seeder;
 
-/** Data referensi sesuai SKPL: prodi FMIPA, ormawa, kategori event, kategori SKP. */
+/** Data referensi sesuai SKPL & SK Rektor Unud 1205/UN14/HK/2026: prodi FMIPA, ormawa, kategori event, kategori SKP. */
 class ReferenceSeeder extends Seeder
 {
     public function run(): void
@@ -42,16 +42,6 @@ class ReferenceSeeder extends Seeder
             Kategori::firstOrCreate(['nama' => $nama]);
         }
 
-        $skp = [
-            ['Kegiatan Bidang Penalaran dan Keilmuan', 3],
-            ['Kegiatan Bidang Pengabdian Pada Masyarakat', 3],
-            ['Kegiatan Bidang Minat dan Bakat', 2],
-            ['Kegiatan Bidang Organisasi dan Kepemimpinan', 4],
-            ['Kegiatan Wajib Universitas/Fakultas', 5],
-            ['Kegiatan Bidang Kewirausahaan', 3],
-        ];
-        foreach ($skp as [$jenis, $poin]) {
-            Skp::firstOrCreate(['jenis_skp' => $jenis], ['poin_skp' => $poin]);
-        }
+        Skp::syncReferensi2026();
     }
 }

@@ -157,7 +157,7 @@
                                         <p class="text-xs font-bold leading-[15px] text-black">Diberikan Kepada :</p>
                                         <div class="flex flex-col gap-3">
                                             @foreach (['Nama Lengkap' => auth()->user()->name, 'Nama Event' => strtoupper($event->nama_kegiatan), 'Tanggal Pelaksanaan' => $event->rentangTanggal(), 'Lokasi Event' => $event->lokasi, 'Kategori SKP' => $event->skp?->nama ?? '-', 'Penyelenggara' => $event->organisasi?->nama, 'Sebagai' => $panitia ? 'Panitia ' . ($r->divisiDiterima?->nama ?? $r->divisi?->nama) : 'Peserta'] as $k => $v)
-                                                <div class="flex items-center justify-between gap-2 text-[13px] leading-[18px] text-black"><span class="w-[96px] shrink-0">{{ $k }} :</span><b class="text-right font-semibold">{{ $v }}</b></div>
+                                                <div class="flex items-start justify-between gap-2 text-[13px] leading-[18px] text-black"><span class="w-[96px] shrink-0">{{ $k }} :</span><b class="min-w-0 flex-1 text-right font-semibold">{{ $v }}</b></div>
                                             @endforeach
                                         </div>
                                     </div>

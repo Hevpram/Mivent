@@ -304,15 +304,16 @@
                             <p class="text-red-100">*</p>
                         </div>
                         @php($pilih = old('skp_id', $event->skp_id))
+                        @php($skpOptions = $skp->pluck('nama', 'id'))
                         <div class="dropdown relative">
-                            <button type="button" class="dropdown-btn flex justify-between h-[41px] bg-white rounded-[6px] border border-gray-100 shadow-[0_0_8px_rgba(64,103,159,0.25)] w-full px-3 py-[10px] transition-all duration-100 focus:outline-none focus:border-primary-200 focus:border-2 focus:shadow-[0_0_8px_rgba(64,103,159,0.5)]">
-                                <span class="dropdown-label text-sm {{ $pilih && isset($skp->pluck('nama', 'id')[$pilih]) ? 'text-black' : 'text-gray-100' }}">{{ $pilih && isset($skp->pluck('nama', 'id')[$pilih]) ? $skp->pluck('nama', 'id')[$pilih] : 'Pilih Kategori SKP' }}</span>
-                                <svg class="dropdown-arrow h-4 w-4 text-gray-100 transition" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <button type="button" class="dropdown-btn flex items-center justify-between gap-2 h-[41px] bg-white rounded-[6px] border border-gray-100 shadow-[0_0_8px_rgba(64,103,159,0.25)] w-full px-3 py-[10px] transition-all duration-100 focus:outline-none focus:border-primary-200 focus:border-2 focus:shadow-[0_0_8px_rgba(64,103,159,0.5)]">
+                                <span class="dropdown-label min-w-0 flex-1 truncate text-left text-sm {{ $pilih && isset($skpOptions[$pilih]) ? 'text-black' : 'text-gray-100' }}">{{ $pilih && isset($skpOptions[$pilih]) ? $skpOptions[$pilih] : 'Pilih Kategori SKP' }}</span>
+                                <svg class="dropdown-arrow h-4 w-4 shrink-0 text-gray-100 transition" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M5 7.5l5 5 5-5"/>
                                 </svg>
                             </button>
                             <div class="dropdown-list absolute left-0 right-0 z-20 hidden mt-2 max-h-60 overflow-y-auto rounded-[6px] bg-white border border-gray-100 p-2 shadow-[0_0_8px_rgba(64,103,159,0.50)]">
-                                @foreach ($skp->pluck('nama', 'id') as $val => $nama)
+                                @foreach ($skpOptions as $val => $nama)
                                 <label class="flex items-center gap-3 rounded-md border-b border-primary-200 px-3 py-3 transition last:border-b-0 hover:bg-blue-50 has-[:checked]:bg-primary-50">
                                     <input type="radio" name="skp_id" value="{{ $val }}" @checked((string) $pilih === (string) $val) class="h-5 w-5 shrink-0 appearance-none rounded-full border border-gray-100 transition checked:border-primary-200 checked:bg-primary-200">
                                     <span class="text-sm text-black">{{ $nama }}</span>

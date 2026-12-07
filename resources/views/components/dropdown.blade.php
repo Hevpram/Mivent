@@ -12,6 +12,7 @@
     'id' => null,
     'label' => null,
     'icon' => null,
+    'listClass' => '',
 ])
 @php
     $pilihan = collect($options)->mapWithKeys(fn ($v, $k) => [(string) $k => $v]);
@@ -38,7 +39,7 @@
         <svg data-dropdown-arrow class="h-4 w-4 shrink-0 text-gray-100 transition-transform duration-200" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>
     </button>
     <div id="{{ $uid }}-list" data-dropdown-list role="listbox" tabindex="-1"
-        class="absolute left-0 z-40 mt-2 hidden max-h-60 w-max min-w-full max-w-[340px] overflow-y-auto rounded-[6px] border border-gray-100 bg-white p-2 shadow-[0_0_8px_rgba(64,103,159,0.50)]">
+        class="absolute left-0 z-40 mt-2 hidden {{ $listClass ?: 'max-h-60' }} w-max min-w-full max-w-[min(440px,calc(100vw-3rem))] overflow-y-auto rounded-[6px] border border-gray-100 bg-white p-2 shadow-[0_0_8px_rgba(64,103,159,0.50)]">
         @foreach ($pilihan as $nilai => $nama)
             <button type="button" role="option" data-dropdown-option data-value="{{ $nilai }}" aria-selected="{{ $selected !== null && $selected === (string) $nilai ? 'true' : 'false' }}"
                 class="group flex w-full items-center gap-3 border-b border-primary-200 px-3 py-3 text-left transition last:border-b-0 hover:bg-blue-50 focus:bg-blue-50 focus:outline-none aria-selected:bg-primary-50">

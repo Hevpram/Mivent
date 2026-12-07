@@ -106,6 +106,38 @@ class EventFlowTest extends TestCase
         $this->assertSame('disetujui', $e->fresh()->status);
     }
 
+    public function test_skp_categories_match_sk_rektor_2026_and_render_in_views(): void
+    {
+        $this->assertCount(count(Skp::REFERENSI_SK_2026), Skp::all());
+
+        $seminar = Skp::where('jenis_skp', 'Penalaran/Ilmiah — Seminar/Workshop/Pelatihan')->firstOrFail();
+        $this->assertSame('Penalaran/Ilmiah — Seminar/Workshop/Pelatihan (5–35 Poin)', $seminar->nama);
+
+        $this->actingAs($this->fmipa())
+            ->get(route('manage.create'))
+            ->assertOk()
+            ->assertSee($seminar->nama);
+
+        $menunggu = Event::where('status', 'menunggu')->firstOrFail();
+        $this->get(route('fmipa.verifikasi.show', $menunggu))
+            ->assertOk()
+            ->assertSee($seminar->nama);
+
+        $mhs = $this->mahasiswa2();
+        $reg = Registration::where('user_id', $mhs->id)->firstOrFail();
+        $reg->load('event.skp');
+        $expectedSkp = $reg->event->skp->nama;
+
+        $this->actingAs($mhs)
+            ->get(route('registrations.index'))
+            ->assertOk()
+            ->assertSee($expectedSkp);
+
+        $this->get(route('registrations.show', $reg))
+            ->assertOk()
+            ->assertSee($expectedSkp);
+    }
+
     /** Alur lengkap event panitia: daftar -> seleksi berkas -> wawancara -> selesai -> sertifikat. */
     public function test_full_panitia_flow(): void
     {

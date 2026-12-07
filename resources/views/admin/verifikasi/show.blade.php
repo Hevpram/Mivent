@@ -37,14 +37,16 @@
                 <div class="mt-4 flex justify-end gap-3"><button type="button" data-modal-close class="btn-outline-nav">Batal</button><button type="submit" class="btn-fill-nav">Kirim Revisi</button></div>
             </form>
         </x-modal>
-        <x-modal id="setujui" title="Setujui Event" subtitle="Pilih kategori SKP. Event akan langsung tayang di Mivent." icon="check-circle" :open="$errors->has('skp_id')">
-            <form method="POST" action="{{ route('fmipa.verifikasi.approve', $event) }}" data-once>
+        <x-modal id="setujui" title="Setujui Event" subtitle="Pilih kategori SKP. Event akan langsung tayang di Mivent." icon="check-circle" :open="$errors->has('skp_id')" panelClass="min-h-[min(480px,90vh)] flex flex-col">
+            <form method="POST" action="{{ route('fmipa.verifikasi.approve', $event) }}" data-once class="flex flex-1 flex-col justify-between gap-6">
                 @csrf
-                <label for="skp_id" class="text-sm font-medium">Kategori SKP <span class="text-red-100">*</span></label>
-                <x-dropdown name="skp_id" id="skp_id" class="mt-2" placeholder="Pilih Kategori SKP" required="Pilih kategori SKP terlebih dahulu."
-                    :selected="old('skp_id', $event->skp_id)" :options="$skp->pluck('nama', 'id')->all()" />
-                <x-field-error name="skp_id" />
-                <div class="mt-4 flex justify-end gap-3"><button type="button" data-modal-close class="btn-outline-nav">Batal</button><button type="submit" class="btn-fill-nav">Setujui &amp; Tayangkan</button></div>
+                <div>
+                    <label for="skp_id" class="text-sm font-medium">Kategori SKP <span class="text-red-100">*</span></label>
+                    <x-dropdown name="skp_id" id="skp_id" class="mt-2" listClass="max-h-72" placeholder="Pilih Kategori SKP" required="Pilih kategori SKP terlebih dahulu."
+                        :selected="old('skp_id', $event->skp_id)" :options="$skp->pluck('nama', 'id')->all()" />
+                    <x-field-error name="skp_id" />
+                </div>
+                <div class="flex justify-end gap-3"><button type="button" data-modal-close class="btn-outline-nav">Batal</button><button type="submit" class="btn-fill-nav">Setujui &amp; Tayangkan</button></div>
             </form>
         </x-modal>
     @endif

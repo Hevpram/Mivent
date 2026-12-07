@@ -30,7 +30,7 @@ class EventSeeder extends Seeder
         // 1) Event panitia BEM, sudah disetujui & membuka pendaftaran
         $mengabdi = $this->event([
             'user_id' => $bem->id, 'organisasi_id' => $org['BEM FMIPA'], 'kategori_id' => $kat['Pengabdian'],
-            'skp_id' => $skp['Kegiatan Bidang Pengabdian Pada Masyarakat'], 'peran' => 'panitia',
+            'skp_id' => $skp['Organisasi & Kepanitiaan — Kepanitiaan Tingkat Fakultas'], 'peran' => 'panitia',
             'judul' => 'Open Recruitment Panitia FMIPA Mengabdi 2026', 'nama_kegiatan' => 'FMIPA Mengabdi 2026',
             'tanggal_mulai' => $d('2026-12-21'), 'tanggal_selesai' => $d('2026-12-27'),
             'lokasi' => 'Desa Nyanglan, Klungkung, Provinsi Bali',
@@ -55,7 +55,7 @@ class EventSeeder extends Seeder
         // 2) Seminar SIC untuk peserta, disetujui
         $this->event([
             'user_id' => $sic->id, 'organisasi_id' => $org['SIC'], 'kategori_id' => $kat['Seminar'],
-            'skp_id' => $skp['Kegiatan Bidang Penalaran dan Keilmuan'], 'peran' => 'peserta',
+            'skp_id' => $skp['Penalaran/Ilmiah — Seminar/Workshop/Pelatihan'], 'peran' => 'peserta',
             'judul' => 'Seminar Inovasi Sains & Teknologi 2026', 'nama_kegiatan' => 'SIC Innovation Talk 2026',
             'tanggal_mulai' => $d('2026-12-12'), 'tanggal_selesai' => $d('2026-12-12'),
             'lokasi' => 'Gedung FMIPA, Kampus Bukit Jimbaran',
@@ -103,11 +103,11 @@ class EventSeeder extends Seeder
 
         // 5) Program nasional yang diunggah langsung Admin FMIPA (tanpa verifikasi)
         $nasional = [
-            ['Program Kreativitas Mahasiswa (PKM) 2027', 'PKM 2027', 'Perlombaan', 'Kegiatan Bidang Penalaran dan Keilmuan',
+            ['Program Kreativitas Mahasiswa (PKM) 2027', 'PKM 2027', 'Perlombaan', 'Penalaran/Ilmiah — Kategori Kegiatan Khusus',
                 'Sosialisasi & pendaftaran tim PKM tingkat fakultas menuju PIMNAS.', '2027-01-05', '2027-03-31'],
-            ['Satria Data 2027', 'Satria Data 2027', 'Perlombaan', 'Kegiatan Bidang Penalaran dan Keilmuan',
+            ['Satria Data 2027', 'Satria Data 2027', 'Perlombaan', 'Penalaran/Ilmiah — Prestasi Individu/Kelompok',
                 'Kompetisi statistika & sains data nasional dari Puspresnas.', '2027-02-01', '2027-06-30'],
-            ['Program Pembinaan Mahasiswa Wirausaha (P2MW) 2027', 'P2MW 2027', 'Lainnya', 'Kegiatan Bidang Kewirausahaan',
+            ['Program Pembinaan Mahasiswa Wirausaha (P2MW) 2027', 'P2MW 2027', 'Lainnya', 'Penalaran/Ilmiah — Kategori Kegiatan Khusus',
                 'Pendanaan dan pembinaan usaha mahasiswa dari Kemendikbudristek.', '2027-01-15', '2027-04-15'],
         ];
         foreach ($nasional as [$judul, $nama, $k, $s, $singkat, $mulai, $selesai]) {
