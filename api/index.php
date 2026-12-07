@@ -4,31 +4,42 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-// Buat struktur folder sementara di /tmp agar bisa ditulis oleh Vercel
 $storagePath = '/tmp/storage';
+$bootstrapCachePath = '/tmp/bootstrap/cache';
+
+// Buat folder storage dan bootstrap/cache di /tmp karena filesystem Vercel read-only
 foreach ([
     $storagePath . '/framework/views',
     $storagePath . '/framework/cache/data',
     $storagePath . '/framework/sessions',
     $storagePath . '/logs',
+    $bootstrapCachePath,
 ] as $dir) {
     if (!is_dir($dir)) {
         mkdir($dir, 0755, true);
     }
 }
 
-putenv('VIEW_COMPILED_PATH=' . $storagePath . '/framework/views');
-putenv('LOG_CHANNEL=stderr');
-$_ENV['VIEW_COMPILED_PATH'] = $storagePath . '/framework/views';
-$_ENV['LOG_CHANNEL'] = 'stderr';
+$envOverrides = [
+    'APP_STORAGE' => $storagePath,
+    'VIEW_COMPILED_PATH' => $storagePath . '/framework/views',
+    'APP_SERVICES_CACHE' => $bootstrapCachePath . '/services.php',
+    'APP_PACKAGES_CACHE' => $bootstrapCachePath . '/packages.php',
+    'APP_CONFIG_CACHE' => $bootstrapCachePath . '/config.php',
+    'APP_ROUTES_CACHE' => $bootstrapCachePath . '/routes.php',
+    'APP_EVENTS_CACHE' => $bootstrapCachePath . '/events.php',
+    'LOG_CHANNEL' => 'stderr',
+];
 
-// Muat autoloader dan instance aplikasi Laravel
+foreach ($envOverrides as $key => $value) {
+    putenv("{$key}={$value}");
+    $_ENV[$key] = $value;
+    $_SERVER[$key] = $value;
+}
+
 require __DIR__ . '/../vendor/autoload.php';
 
 $app = require_once __DIR__ . '/../bootstrap/app.php';
-
-// Arahkan storage Laravel ke /tmp/storage sebelum request dijalankan
 $app->useStoragePath($storagePath);
 
-// Tangani request masuk
 $app->handleRequest(Request::capture());
